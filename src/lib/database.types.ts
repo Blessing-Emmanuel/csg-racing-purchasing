@@ -705,7 +705,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "add_delivery_proof":
+            "add_claim_receipt":
+{ Args: { "p_bought_on": string,"p_claim_id": string,"p_name": string,"p_path": string }; Returns: undefined
+                           },
+"add_delivery_proof":
 { Args: { "p_file_name": string,"p_request_id": string,"p_storage_path": string }; Returns: string
                            },
 "admin_create_invite":
@@ -782,6 +785,9 @@ isOneToOne: false
 "london_today":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"mark_claim_paid":
+{ Args: { "p_claim_id": string,"p_paid_on": string }; Returns: undefined
+                           },
 "mark_ordered":
 { Args: { "p_expected_arrival": string,"p_order_reference"?: string,"p_request_id": string }; Returns: undefined
                            },
@@ -799,6 +805,9 @@ isOneToOne: false
 "request_return":
 { Args: { "p_proof_file_name": string,"p_proof_path": string,"p_reason": string,"p_request_id": string }; Returns: string
                            },
+"review_claim":
+{ Args: { "p_claim_id": string,"p_comment"?: string,"p_decision": Database["public"]['Enums']["review_decision"] }; Returns: Database["public"]['Enums']["claim_status"]
+                           },
 "review_request":
 { Args: { "p_comment"?: string,"p_decision": Database["public"]['Enums']["review_decision"],"p_request_id": string }; Returns: Database["public"]['Enums']["request_status"]
                            },
@@ -810,6 +819,9 @@ isOneToOne: false
                            },
 "sponsor_balance":
 { Args: { "p_exclude_request"?: string,"p_season_id": string,"p_supplier_id": string }; Returns: number
+                           },
+"submit_claim":
+{ Args: { "p_claim_id": string }; Returns: Database["public"]['Enums']["claim_status"]
                            },
 "submit_request":
 { Args: { "p_request_id": string }; Returns: Database["public"]['Enums']["request_status"]
