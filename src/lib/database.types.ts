@@ -729,6 +729,9 @@ isOneToOne: false
 "current_season_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"get_or_create_supplier":
+{ Args: { "p_name": string }; Returns: string
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
