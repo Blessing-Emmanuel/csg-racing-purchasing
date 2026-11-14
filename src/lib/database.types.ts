@@ -183,14 +183,14 @@ isOneToOne: false
                   ]
                 },"members": {
                   Row: {
-                    "active": boolean,"auth_user_id": string | null,"backup_email": string | null,"backup_email_confirmed_at": string | null,"created_at": string,"department_id": string | null,"full_name": string | null,"id": string,"is_admin": boolean,"is_finance": boolean,"pending_backup_email": string | null,"role": Database["public"]['Enums']["member_role"],"theme": Database["public"]['Enums']["theme_pref"],"tour_completed_at": string | null,"uni_email": string,"updated_at": string
+                    "active": boolean,"auth_user_id": string | null,"backup_email": string | null,"backup_email_confirmed_at": string | null,"created_at": string,"department_id": string | null,"full_name": string | null,"id": string,"is_admin": boolean,"is_finance": boolean,"pending_backup_email": string | null,"role": Database["public"]['Enums']["member_role"],"theme": Database["public"]['Enums']["theme_pref"],"tour_completed_at": string | null,"uni_email": string,"updated_at": string,"use_backup_email": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"auth_user_id"?: string | null,"backup_email"?: string | null,"backup_email_confirmed_at"?: string | null,"created_at"?: string,"department_id"?: string | null,"full_name"?: string | null,"id"?: string,"is_admin"?: boolean,"is_finance"?: boolean,"pending_backup_email"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"theme"?: Database["public"]['Enums']["theme_pref"],"tour_completed_at"?: string | null,"uni_email": string,"updated_at"?: string
+                    "active"?: boolean,"auth_user_id"?: string | null,"backup_email"?: string | null,"backup_email_confirmed_at"?: string | null,"created_at"?: string,"department_id"?: string | null,"full_name"?: string | null,"id"?: string,"is_admin"?: boolean,"is_finance"?: boolean,"pending_backup_email"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"theme"?: Database["public"]['Enums']["theme_pref"],"tour_completed_at"?: string | null,"uni_email": string,"updated_at"?: string,"use_backup_email"?: boolean
                   }
                   Update: {
-                    "active"?: boolean,"auth_user_id"?: string | null,"backup_email"?: string | null,"backup_email_confirmed_at"?: string | null,"created_at"?: string,"department_id"?: string | null,"full_name"?: string | null,"id"?: string,"is_admin"?: boolean,"is_finance"?: boolean,"pending_backup_email"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"theme"?: Database["public"]['Enums']["theme_pref"],"tour_completed_at"?: string | null,"uni_email"?: string,"updated_at"?: string
+                    "active"?: boolean,"auth_user_id"?: string | null,"backup_email"?: string | null,"backup_email_confirmed_at"?: string | null,"created_at"?: string,"department_id"?: string | null,"full_name"?: string | null,"id"?: string,"is_admin"?: boolean,"is_finance"?: boolean,"pending_backup_email"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"theme"?: Database["public"]['Enums']["theme_pref"],"tour_completed_at"?: string | null,"uni_email"?: string,"updated_at"?: string,"use_backup_email"?: boolean
                   }
                   Relationships: [
                     {
@@ -720,6 +720,9 @@ isOneToOne: false
 "can_edit_request":
 { Args: { "p_request_id": string }; Returns: boolean
                            },
+"cancel_request":
+{ Args: { "p_add_back"?: boolean,"p_request_id": string }; Returns: number
+                           },
 "create_request_from_to_buy":
 { Args: { "p_item_ids": (string)[] }; Returns: string
                            },
@@ -734,6 +737,9 @@ isOneToOne: false
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_blocked":
+{ Args: { "p_member_id": string }; Returns: boolean
                            },
 "is_current_season":
 { Args: { "p_season_id": string }; Returns: boolean
@@ -750,16 +756,31 @@ isOneToOne: false
 "is_team_principal":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"log_full_sponsorship":
+{ Args: { "p_request_id": string }; Returns: string
+                           },
 "london_today":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"overdue_count":
+{ Args: { "p_member_id": string }; Returns: number
                            },
 "prepare_switch_to_backup_email":
 { Args: { "p_member_id": string }; Returns: {
               "auth_user_id": string,"backup_email": string
             }[]
                            },
+"review_request":
+{ Args: { "p_comment"?: string,"p_decision": Database["public"]['Enums']["review_decision"],"p_request_id": string }; Returns: Database["public"]['Enums']["request_status"]
+                           },
+"set_urgent":
+{ Args: { "p_request_id": string,"p_urgent": boolean }; Returns: undefined
+                           },
 "sponsor_balance":
 { Args: { "p_exclude_request"?: string,"p_season_id": string,"p_supplier_id": string }; Returns: number
+                           },
+"submit_request":
+{ Args: { "p_request_id": string }; Returns: Database["public"]['Enums']["request_status"]
                            },
 "transfer_admin":
 { Args: { "p_member_id": string }; Returns: undefined
