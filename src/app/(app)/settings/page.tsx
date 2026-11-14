@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Settings" };
 export default async function SettingsPage() {
   const me = await requireMember();
   return (
-    <div className="flex w-full flex-col gap-5" style={{ maxWidth: 860, margin: "0 auto" }}>
+    <div className="flex w-full flex-col gap-5" style={{ maxWidth: 1000, margin: "0 auto" }}>
       <PageHeader title="Settings" subtitle="Your account and how the app looks for you" />
 
       <section className="card sec" aria-labelledby="pf-h">

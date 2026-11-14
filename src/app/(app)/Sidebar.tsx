@@ -2,9 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useCallback, useRef } from "react";
 import { Logo } from "@/components/Logo";
 import { signOut } from "../(auth)/actions";
 import { setSeason } from "./shell-actions";
+import { NewSeasonForm } from "./admin/AdminForms";
+import type { NewSeasonInfo } from "@/lib/season";
+
+// The dropdown value that opens the "Add new season" dialog instead of switching.
+const NEW_SEASON = "__new";
 
 type NavItem = { href: string; label: string; count?: number };
 
@@ -16,6 +22,8 @@ export type SidebarProps = {
   isAdmin: boolean;
   isApprover: boolean;
   approvalCount: number;
+  /** For the admin only: what "+ Add new season" needs. Null hides the option. */
+  newSeason: NewSeasonInfo | null;
   /** The sidebar link the walkthrough is pointing at, if it's open. */
   highlight?: string | null;
   onTakeTour: () => void;
@@ -29,6 +37,8 @@ function isActive(pathname: string, href: string) {
 
 export function Sidebar(props: SidebarProps) {
   const pathname = usePathname();
+  const seasonDialog = useRef<HTMLDialogElement>(null);
+  const closeSeasonDialog = useCallback(() => seasonDialog.current?.close(), []);
   const main: NavItem[] = [
     { href: "/", label: "Dashboard" },
     { href: "/to-buy", label: "To-buy list" },
@@ -76,14 +86,24 @@ export function Sidebar(props: SidebarProps) {
           id="season"
           name="season_id"
           className="inp"
+          // Keyed on the season so it resets after "+ Add new season" or a switch.
+          key={props.seasonId}
           defaultValue={props.seasonId}
-          onChange={(e) => e.currentTarget.form?.requestSubmit()}
+          onChange={(e) => {
+            if (e.currentTarget.value === NEW_SEASON) {
+              e.currentTarget.value = props.seasonId;
+              seasonDialog.current?.showModal();
+              return;
+            }
+            e.currentTarget.form?.requestSubmit();
+          }}
         >
           {props.seasons.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
             </option>
           ))}
+          {props.newSeason && <option value={NEW_SEASON}>+ Add new season</option>}
         </select>
         <noscript>
           <button type="submit" className="btn btn-small mt-2">
@@ -91,6 +111,25 @@ export function Sidebar(props: SidebarProps) {
           </button>
         </noscript>
       </form>
+
+      {props.newSeason && (
+        <dialog ref={seasonDialog} className="modal" aria-labelledby="ns-h">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <h2 id="ns-h" className="section-title">
+                Add a new season
+              </h2>
+              <p className="muted" style={{ fontSize: 13, lineHeight: 1.45 }}>
+                The new season becomes the current one. The one you&apos;re in now becomes read-only. Choose what to bring over.
+              </p>
+            </div>
+            <NewSeasonForm {...props.newSeason} askToConfirm={false} onDone={closeSeasonDialog} />
+            <button type="button" className="btn self-start" onClick={closeSeasonDialog}>
+              Cancel
+            </button>
+          </div>
+        </dialog>
+      )}
 
       <div className="nav flex flex-col gap-0.5">{main.map(link)}</div>
 

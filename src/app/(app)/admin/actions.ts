@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getCurrentSeason } from "@/lib/season";
+import { SEASON_COOKIE, getCurrentSeason } from "@/lib/season";
 import { checkbox, field, type FormState } from "@/lib/form";
 import { parsePounds } from "@/lib/format";
 
@@ -97,5 +98,8 @@ export async function startNewSeason(_prev: FormState, formData: FormData): Prom
     p_carry_to_buy: checkbox(formData, "carry_to_buy"),
     p_carry_undelivered: checkbox(formData, "carry_undelivered"),
   });
-  return error ? { error: error.message } : saved(`Started ${field(formData, "name")}. The previous season is now read-only.`);
+  if (error) return { error: error.message };
+  // Show the new season straight away, rather than the one picked before.
+  (await cookies()).delete(SEASON_COOKIE);
+  return saved(`Started ${field(formData, "name")}. The previous season is now read-only.`);
 }

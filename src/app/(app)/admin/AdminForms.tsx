@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId, useRef } from "react";
+import { useActionState, useEffect, useId, useRef } from "react";
 import { inviteMember, resendInvite, setMemberActive, switchToBackupEmail, transferAdmin, updateMember } from "./member-actions";
 import { addDepartment, addSupplier, saveBudgets, saveRules, startNewSeason, updateSupplier } from "./actions";
 import { logSponsorMoney } from "../sponsorship/actions";
@@ -284,15 +284,35 @@ export function SupplierEdit({ supplier }: { supplier: { id: string; name: strin
   );
 }
 
-export function NewSeasonForm({ suggested, toBuyCount, undeliveredCount }: { suggested: string; toBuyCount: number; undeliveredCount: number }) {
+/**
+ * Start a new season, with the carry-over choices. Used on the Admin page and
+ * in the sidebar's season dropdown ("+ Add new season").
+ */
+export function NewSeasonForm({
+  suggested,
+  toBuyCount,
+  undeliveredCount,
+  askToConfirm = true,
+  onDone,
+}: {
+  suggested: string;
+  toBuyCount: number;
+  undeliveredCount: number;
+  /** Ask "are you sure?" first. The sidebar's dialog already asks, so it turns this off. */
+  askToConfirm?: boolean;
+  onDone?: () => void;
+}) {
   const [state, action] = useActionState(startNewSeason, undefined);
+  useEffect(() => {
+    if (state?.message) onDone?.();
+  }, [state, onDone]);
   return (
     <form
       action={action}
       className="flex flex-col gap-2.5"
       style={{ padding: 14, borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface-2)" }}
       onSubmit={(e) => {
-        if (!window.confirm("Start the new season? The current one becomes read-only.")) e.preventDefault();
+        if (askToConfirm && !window.confirm("Start the new season? The current one becomes read-only.")) e.preventDefault();
       }}
     >
       <FormMessage state={state} />

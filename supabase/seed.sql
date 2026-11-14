@@ -6,9 +6,8 @@
 -- Names are placeholders by role. Never put real people's names here.
 -- =============================================================================
 
--- Seasons: the current one and last year's (read-only).
+-- The current season. The admin adds the next one from the season switcher.
 insert into public.seasons (id, name, is_current) values
-  ('00000000-0000-0000-0000-000000002526', '2025/26', false),
   ('00000000-0000-0000-0000-000000002627', '2026/27', true);
 
 insert into public.departments (id, name, sort_order) values

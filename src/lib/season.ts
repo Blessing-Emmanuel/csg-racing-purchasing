@@ -38,3 +38,25 @@ export const getCurrentSeason = cache(async (): Promise<Season> => {
   if (!season) throw new Error("No current season is set.");
   return season;
 });
+
+export type NewSeasonInfo = { suggested: string; toBuyCount: number; undeliveredCount: number };
+
+/**
+ * What the "start a new season" form needs: the next season's name
+ * (2026/27 → 2027/28) and how much would be carried over.
+ */
+export async function getNewSeasonInfo(): Promise<NewSeasonInfo> {
+  const season = await getCurrentSeason();
+  const supabase = await createClient();
+  const [{ data: toBuy }, { count: undelivered }] = await Promise.all([
+    supabase.from("to_buy_items").select("id, request:requests(status)").eq("season_id", season.id),
+    supabase.from("requests").select("id", { count: "exact", head: true }).eq("season_id", season.id).eq("status", "ordered"),
+  ]);
+  const start = Number(season.name.slice(0, 4));
+  return {
+    suggested: `${start + 1}/${String((start + 2) % 100).padStart(2, "0")}`,
+    // Open = not in a request, or only in a draft.
+    toBuyCount: (toBuy ?? []).filter((t) => !t.request || t.request.status === "draft").length,
+    undeliveredCount: undelivered ?? 0,
+  };
+}

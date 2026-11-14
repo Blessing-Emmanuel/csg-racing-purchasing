@@ -11,10 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  // The theme is saved per user. Signed-out pages follow the device.
+  // The theme is saved per user. Signed-out pages are light.
   const member = await getCurrentMember();
   return (
-    <html lang="en-GB" data-theme={member?.theme ?? "system"} className={inter.variable}>
+    <html lang="en-GB" data-theme={member?.theme ?? "light"} className={inter.variable}>
       <body>{children}</body>
     </html>
   );

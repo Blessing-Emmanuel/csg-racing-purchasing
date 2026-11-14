@@ -149,7 +149,7 @@ describe("settings", () => {
     const m = await db.one("select full_name, theme, tour_completed_at is not null as toured from public.members where id = $1", [U.mech]);
     expect(m).toEqual({ full_name: "Renamed Person", theme: "dark", toured: true });
     const other = await db.one("select full_name, theme from public.members where id = $1", [U.pt]);
-    expect(other).toEqual({ full_name: "Test Powertrain Head", theme: "system" });
+    expect(other).toEqual({ full_name: "Test Powertrain Head", theme: "light" });
   });
 
   it("a name can't be blank", async () => {

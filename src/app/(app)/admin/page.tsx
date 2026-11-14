@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getCurrentSeason, getSeasons } from "@/lib/season";
+import { getCurrentSeason, getNewSeasonInfo, getSeasons } from "@/lib/season";
 import { getDepartments, getMembers, getSettings } from "@/lib/settings";
 import { formatPence, formatShortDate, formatShortDateTime, londonDay, penceToInput, plural, roleLabel } from "@/lib/format";
 import { auditItem, describeAudit } from "@/lib/audit";
@@ -30,12 +30,13 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const who = typeof params.who === "string" ? params.who : "";
   const limit = Math.min(Number(params.limit) || AUDIT_PAGE, 5000);
 
-  const [season, seasons, departments, members, settings] = await Promise.all([
+  const [season, seasons, departments, members, settings, newSeason] = await Promise.all([
     getCurrentSeason(),
     getSeasons(),
     getDepartments(),
     getMembers(),
     getSettings(),
+    getNewSeasonInfo(),
   ]);
   const supabase = await createClient();
 
@@ -47,7 +48,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   if (who === "system") auditQuery = auditQuery.is("actor_id", null);
   else if (who) auditQuery = auditQuery.eq("actor_id", who);
 
-  const [{ data: memberRows }, { data: invites }, { data: budgets }, { data: suppliers }, { data: requests }, { data: funds }, { data: toBuy }, { data: blocked }, { data: audit }] =
+  const [{ data: memberRows }, { data: invites }, { data: budgets }, { data: suppliers }, { data: requests }, { data: funds }, { data: blocked }, { data: audit }] =
     await Promise.all([
       supabase.from("members").select("id, backup_email_confirmed_at, pending_backup_email, department_id, created_at").order("created_at"),
       supabase.from("invites").select("member_id, created_at, used_at, expires_at").order("created_at", { ascending: false }),
@@ -55,7 +56,6 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       supabase.from("suppliers").select("*").order("name"),
       supabase.from("requests").select("supplier_id, status, sponsorship, sponsor_amount_pence, season_id"),
       supabase.from("sponsor_funds").select("supplier_id, amount_pence").eq("season_id", season.id),
-      supabase.from("to_buy_items").select("id, request:requests(status)").eq("season_id", season.id),
       supabase.rpc("blocked_members"),
       auditQuery,
     ]);
@@ -82,10 +82,6 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       .filter((r) => r.supplier_id === id && r.season_id === season.id && r.sponsorship === "sponsor_money" && ["approved", "ordered", "delivered", "return_requested"].includes(r.status))
       .reduce((n, r) => n + r.sponsor_amount_pence, 0);
 
-  const openToBuy = (toBuy ?? []).filter((t) => !t.request || t.request.status === "draft").length;
-  const undelivered = (requests ?? []).filter((r) => r.season_id === season.id && r.status === "ordered").length;
-  const [y] = season.name.split("/").map(Number);
-  const suggested = `${y + 1}/${String((y + 2) % 100).padStart(2, "0")}`;
 
   const statusPill = (m: (typeof members)[number]) => {
     if (!m.active) return <span className="pill s-draft">Inactive</span>;
@@ -279,7 +275,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               </span>
             )}
           </div>
-          <NewSeasonForm suggested={suggested} toBuyCount={openToBuy} undeliveredCount={undelivered} />
+          <NewSeasonForm {...newSeason} />
         </section>
 
         {/* ---------------- rules */}

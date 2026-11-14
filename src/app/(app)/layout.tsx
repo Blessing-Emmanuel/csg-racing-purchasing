@@ -1,5 +1,5 @@
 import { requireMember } from "@/lib/auth";
-import { getSeasons, getSelectedSeason } from "@/lib/season";
+import { getNewSeasonInfo, getSeasons, getSelectedSeason } from "@/lib/season";
 import { getApprovalCount } from "@/lib/approvals";
 import { getSettings } from "@/lib/settings";
 import { AppShell } from "./AppShell";
@@ -8,7 +8,12 @@ import { AppShell } from "./AppShell";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const member = await requireMember();
   const [seasons, season] = await Promise.all([getSeasons(), getSelectedSeason()]);
-  const [approvalCount, settings] = await Promise.all([getApprovalCount(member, season.id), getSettings()]);
+  const [approvalCount, settings, newSeason] = await Promise.all([
+    getApprovalCount(member, season.id),
+    getSettings(),
+    // Only the admin can start a season, so only they see "+ Add new season".
+    member.is_admin ? getNewSeasonInfo() : Promise.resolve(null),
+  ]);
 
   return (
     <AppShell
@@ -23,6 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         isAdmin: member.is_admin,
         isApprover: member.is_team_principal || member.is_supervisor,
         approvalCount,
+        newSeason,
       }}
     >
       {children}

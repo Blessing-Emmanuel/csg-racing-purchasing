@@ -173,6 +173,8 @@ describe("requests", () => {
   });
 
   it("past seasons are read-only", async () => {
+    await db.asSystem();
+    await db.q("insert into public.seasons (id, name, is_current) values ($1, '2025/26', false)", [PAST_SEASON]);
     await db.as(U.mech);
     expect(
       await db.fails(`insert into public.requests (season_id, title) values ($1, 'old')`, [PAST_SEASON]),
