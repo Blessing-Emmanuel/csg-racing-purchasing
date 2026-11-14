@@ -1,0 +1,30 @@
+# Runs once a day.
+#  1. Calls /api/health so the free Supabase project doesn't pause after a
+#     week without activity (important over the January exam break).
+#  2. Calls /api/cron/overdue, which emails people whose deliveries have just
+#     become overdue for proof.
+#
+# Needs these in GitHub → Settings → Secrets and variables → Actions:
+#   variable APP_URL      e.g. https://orders.csg.racing
+#   secret   CRON_SECRET  the same value as the app's CRON_SECRET
+name: Keep alive and reminders
+
+on:
+  schedule:
+    - cron: "17 7 * * *" # 07:17 UTC every day
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Health check (keeps the database awake)
+        run: curl --fail --silent --show-error --retry 3 --retry-delay 20 "${{ vars.APP_URL }}/api/health"
+
+      - name: Overdue proof reminders
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: curl --fail --silent --show-error --retry 2 --retry-delay 20 -H "Authorization: Bearer $CRON_SECRET" "${{ vars.APP_URL }}/api/cron/overdue"

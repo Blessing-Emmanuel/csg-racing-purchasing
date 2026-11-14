@@ -64,6 +64,22 @@ npm run build
 
 The database tests in `tests/db` run against the local Supabase database. Each test runs inside a transaction that is rolled back, so they don't change your local data.
 
+## Deployment
+
+The app runs on Cloudflare Workers through the [OpenNext](https://opennext.js.org/cloudflare) adapter. `wrangler.jsonc` and `open-next.config.ts` hold the configuration.
+
+```sh
+npm run preview   # build and run the production bundle locally in Wrangler
+npm run deploy    # build and deploy to Cloudflare
+```
+
+Secrets are set in Cloudflare with `npx wrangler secret put <NAME>` (`SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `CRON_SECRET`). The `NEXT_PUBLIC_*` values are built into the app, so they must be present when `npm run deploy` runs.
+
+Two scheduled GitHub Actions workflows in `.github/workflows` look after the live project:
+
+- **Keep alive and reminders** (daily) calls `/api/health`, so the free Supabase project doesn't pause, and `/api/cron/overdue`, which sends overdue-proof reminders.
+- **Weekly database backup** dumps the database, encrypts it and keeps it as a private workflow artifact for 90 days.
+
 ## Project layout
 
 - `src/app`: pages and server actions
