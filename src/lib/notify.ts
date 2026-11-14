@@ -1,5 +1,5 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEach } from "@/lib/email";
 import { siteUrl } from "@/lib/env";
 import { formatDate, formatPence } from "@/lib/format";
@@ -11,12 +11,16 @@ import { formatDate, formatPence } from "@/lib/format";
  *
  * People are emailed at their uni email, or their backup email once their
  * sign-in has been switched to it.
+ *
+ * Lookups here use the admin client, because the scheduled overdue reminder
+ * runs without a signed-in user. Every caller has already done the
+ * permission-checked change before asking for an email.
  */
 
 type Person = { id: string; email: string; full_name: string | null; role: string; is_finance: boolean };
 
 async function people(): Promise<Person[]> {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data } = await supabase
     .from("members")
     .select("id, uni_email, backup_email, use_backup_email, full_name, role, is_finance, active, auth_user_id")
@@ -38,7 +42,7 @@ const emails = (...groups: Person[][]) => groups.flat().map((p) => p.email);
 
 /** The request details every email needs, plus the sponsor-split warning if there is one. */
 async function requestInfo(id: string) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data: r } = await supabase
     .from("requests")
     .select("id, ref, title, requester_id, total_pence, sponsor_amount_pence, budget_amount_pence, sponsorship, expected_arrival, supplier:suppliers(name), department:departments(name)")
@@ -156,7 +160,7 @@ export async function notifyReturnRequested(requestId: string) {
 // ------------------------------------------------------------------ claims
 
 async function claimInfo(id: string) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data: c } = await supabase.from("reimbursement_claims").select("id, ref, item, claimant_id, price_pence").eq("id", id).single();
   if (!c) return null;
   return { ...c, name: `${c.ref ?? "Claim"} · ${c.item}`, link: { label: "Open reimbursements", url: `${siteUrl()}/reimbursements` } };

@@ -705,7 +705,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "admin_create_invite":
+            "add_delivery_proof":
+{ Args: { "p_file_name": string,"p_request_id": string,"p_storage_path": string }; Returns: string
+                           },
+"admin_create_invite":
 { Args: { "p_member_id": string,"p_token_hash": string }; Returns: undefined
                            },
 "admin_invite_member":
@@ -717,11 +720,19 @@ isOneToOne: false
 "admin_update_member":
 { Args: { "p_department_id": string,"p_is_finance": boolean,"p_member_id": string,"p_role": Database["public"]['Enums']["member_role"] }; Returns: undefined
                            },
+"blocked_members":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "member_id": string,"overdue": number,"override_until": string,"refs": (string)[]
+            }[]
+                           },
 "can_edit_request":
 { Args: { "p_request_id": string }; Returns: boolean
                            },
 "cancel_request":
 { Args: { "p_add_back"?: boolean,"p_request_id": string }; Returns: number
+                           },
+"confirm_delivery_proof":
+{ Args: { "p_proof_id": string }; Returns: undefined
                            },
 "create_request_from_to_buy":
 { Args: { "p_item_ids": (string)[] }; Returns: string
@@ -731,6 +742,9 @@ isOneToOne: false
                            },
 "current_season_id":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"decide_return":
+{ Args: { "p_approve": boolean,"p_comment"?: string,"p_refund_pence"?: number,"p_return_id": string }; Returns: undefined
                            },
 "get_or_create_supplier":
 { Args: { "p_name": string }; Returns: string
@@ -762,16 +776,28 @@ isOneToOne: false
 "london_today":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"mark_ordered":
+{ Args: { "p_expected_arrival": string,"p_order_reference"?: string,"p_request_id": string }; Returns: undefined
+                           },
 "overdue_count":
 { Args: { "p_member_id": string }; Returns: number
+                           },
+"override_proof_block":
+{ Args: { "p_member_id": string }; Returns: string
                            },
 "prepare_switch_to_backup_email":
 { Args: { "p_member_id": string }; Returns: {
               "auth_user_id": string,"backup_email": string
             }[]
                            },
+"request_return":
+{ Args: { "p_proof_file_name": string,"p_proof_path": string,"p_reason": string,"p_request_id": string }; Returns: string
+                           },
 "review_request":
 { Args: { "p_comment"?: string,"p_decision": Database["public"]['Enums']["review_decision"],"p_request_id": string }; Returns: Database["public"]['Enums']["request_status"]
+                           },
+"set_expected_arrival":
+{ Args: { "p_date": string,"p_request_id": string }; Returns: undefined
                            },
 "set_urgent":
 { Args: { "p_request_id": string,"p_urgent": boolean }; Returns: undefined
