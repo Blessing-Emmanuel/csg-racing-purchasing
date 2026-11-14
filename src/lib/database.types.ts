@@ -705,7 +705,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "add_claim_receipt":
+            "acknowledge_sponsorship":
+{ Args: { "p_id": string,"p_kind": string }; Returns: undefined
+                           },
+"add_claim_receipt":
 { Args: { "p_bought_on": string,"p_claim_id": string,"p_name": string,"p_path": string }; Returns: undefined
                            },
 "add_delivery_proof":
@@ -781,6 +784,9 @@ isOneToOne: false
                            },
 "log_full_sponsorship":
 { Args: { "p_request_id": string }; Returns: string
+                           },
+"log_sponsor_money":
+{ Args: { "p_amount_pence": number,"p_notes"?: string,"p_supplier_id": string }; Returns: string
                            },
 "london_today":
 { Args: Record<PropertyKey, never>; Returns: string

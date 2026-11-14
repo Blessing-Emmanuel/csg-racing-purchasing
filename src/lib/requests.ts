@@ -11,6 +11,7 @@ export type RequestRow = {
   display_status: string;
   department_id: string | null;
   department_name: string | null;
+  supplier_id: string | null;
   supplier_name: string | null;
   requester_id: string;
   requester_name: string;
@@ -51,6 +52,7 @@ export async function getSeasonRequests(seasonId: string): Promise<RequestRow[]>
     display_status: r.display_status ?? r.status!,
     department_id: r.department_id,
     department_name: r.department_name,
+    supplier_id: r.supplier_id,
     supplier_name: r.supplier_name,
     requester_id: r.requester_id!,
     requester_name: r.requester_name ?? "",
