@@ -1,17 +1,20 @@
 import { requireMember } from "@/lib/auth";
 import { getSeasons, getSelectedSeason } from "@/lib/season";
 import { getApprovalCount } from "@/lib/approvals";
+import { getSettings } from "@/lib/settings";
 import { AppShell } from "./AppShell";
 
 /** Every signed-in page: the sidebar on the left (or on top, on phones) and the page. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const member = await requireMember();
   const [seasons, season] = await Promise.all([getSeasons(), getSelectedSeason()]);
-  const approvalCount = await getApprovalCount(member, season.id);
+  const [approvalCount, settings] = await Promise.all([getApprovalCount(member, season.id), getSettings()]);
 
   return (
     <AppShell
       readOnlySeason={season.readOnly ? season.name : null}
+      showTourOnStart={!member.tour_completed_at}
+      overdueCap={settings.overdue_cap}
       sidebar={{
         fullName: member.full_name,
         roleText: member.is_admin ? `${member.role_label} · Admin` : member.role_label,

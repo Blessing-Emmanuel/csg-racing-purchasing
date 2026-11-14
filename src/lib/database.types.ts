@@ -737,6 +737,9 @@ isOneToOne: false
 "cancel_request":
 { Args: { "p_add_back"?: boolean,"p_request_id": string }; Returns: number
                            },
+"complete_tour":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "confirm_delivery_proof":
 { Args: { "p_proof_id": string }; Returns: undefined
                            },
@@ -820,6 +823,9 @@ isOneToOne: false
 "set_expected_arrival":
 { Args: { "p_date": string,"p_request_id": string }; Returns: undefined
                            },
+"set_my_theme":
+{ Args: { "p_theme": Database["public"]['Enums']["theme_pref"] }; Returns: undefined
+                           },
 "set_urgent":
 { Args: { "p_request_id": string,"p_urgent": boolean }; Returns: undefined
                            },
@@ -837,6 +843,9 @@ isOneToOne: false
                            },
 "transfer_admin":
 { Args: { "p_member_id": string }; Returns: undefined
+                           },
+"update_my_name":
+{ Args: { "p_full_name": string }; Returns: undefined
                            }
           }
           Enums: {
