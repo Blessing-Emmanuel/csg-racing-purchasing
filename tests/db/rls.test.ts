@@ -46,13 +46,13 @@ describe("reading", () => {
   it("only the admin can read invites, and nobody reads email confirmations", async () => {
     await db.asSystem();
     await db.q(
-      `insert into public.invites (member_id, token_hash, expires_at) values ($1, 'abc', now() + interval '7 days')`,
+      `insert into public.invites (member_id, token_hash, expires_at) values ($1, 'rls-test-token', now() + interval '7 days')`,
       [U.pt],
     );
     await db.as(U.tp);
     expect(await db.q("select * from public.invites")).toHaveLength(0);
     await db.as(U.admin);
-    expect(await db.q("select * from public.invites")).toHaveLength(1);
+    expect(await db.q("select * from public.invites where token_hash = 'rls-test-token'")).toHaveLength(1);
     expect(await db.fails("select * from public.email_confirmations")).toMatch(/permission denied/);
   });
 });

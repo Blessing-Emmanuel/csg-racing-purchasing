@@ -11,7 +11,10 @@ afterEach(async () => {
   await db.close();
 });
 
-async function invite(email = "new.head@example.test") {
+// A fresh address each time, so local data left over from manual testing can't clash.
+const freshEmail = () => `invitee.${Math.random().toString(36).slice(2, 10)}@example.test`;
+
+async function invite(email = freshEmail()) {
   const { admin_invite_member: id } = await db.one<{ admin_invite_member: string }>(
     "select public.admin_invite_member($1, 'head', $2, false, false)",
     [email, DEPT.powertrain],
@@ -31,9 +34,10 @@ describe("invites", () => {
 
   it("the admin can invite a new member, who starts without an account", async () => {
     await db.as(U.admin);
-    const id = await invite("New.Head@Example.test");
+    const email = freshEmail();
+    const id = await invite(email.replace("invitee", "Invitee"));
     const m = await db.one("select uni_email, auth_user_id, role from public.members where id = $1", [id]);
-    expect(m).toEqual({ uni_email: "new.head@example.test", auth_user_id: null, role: "head" });
+    expect(m).toEqual({ uni_email: email, auth_user_id: null, role: "head" });
   });
 
   it("can't invite someone who already has an account", async () => {
