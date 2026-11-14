@@ -57,7 +57,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id": string,"body": string,"created_at"?: string,"id"?: string,"request_id": string
+                    "author_id"?: string,"body": string,"created_at"?: string,"id"?: string,"request_id": string
                   }
                   Update: {
                     "author_id"?: string,"body"?: string,"created_at"?: string,"id"?: string,"request_id"?: string
@@ -233,7 +233,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "already_bought"?: boolean,"bought_on"?: string | null,"changes_requested_stage"?: Database["public"]['Enums']["review_stage"] | null,"claimant_id": string,"created_at"?: string,"department_id"?: string | null,"id"?: string,"item"?: string,"notes"?: string,"paid_by"?: string | null,"paid_on"?: string | null,"price_includes_vat"?: boolean,"price_pence"?: number | null,"reason"?: string,"receipt_name"?: string | null,"receipt_path"?: string | null,"ref"?: string | null,"season_id": string,"status"?: Database["public"]['Enums']["claim_status"],"submitted_at"?: string | null,"updated_at"?: string,"where_bought"?: string
+                    "already_bought"?: boolean,"bought_on"?: string | null,"changes_requested_stage"?: Database["public"]['Enums']["review_stage"] | null,"claimant_id"?: string,"created_at"?: string,"department_id"?: string | null,"id"?: string,"item"?: string,"notes"?: string,"paid_by"?: string | null,"paid_on"?: string | null,"price_includes_vat"?: boolean,"price_pence"?: number | null,"reason"?: string,"receipt_name"?: string | null,"receipt_path"?: string | null,"ref"?: string | null,"season_id": string,"status"?: Database["public"]['Enums']["claim_status"],"submitted_at"?: string | null,"updated_at"?: string,"where_bought"?: string
                   }
                   Update: {
                     "already_bought"?: boolean,"bought_on"?: string | null,"changes_requested_stage"?: Database["public"]['Enums']["review_stage"] | null,"claimant_id"?: string,"created_at"?: string,"department_id"?: string | null,"id"?: string,"item"?: string,"notes"?: string,"paid_by"?: string | null,"paid_on"?: string | null,"price_includes_vat"?: boolean,"price_pence"?: number | null,"reason"?: string,"receipt_name"?: string | null,"receipt_path"?: string | null,"ref"?: string | null,"season_id"?: string,"status"?: Database["public"]['Enums']["claim_status"],"submitted_at"?: string | null,"updated_at"?: string,"where_bought"?: string
@@ -303,7 +303,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "content_type"?: string,"created_at"?: string,"file_name": string,"id"?: string,"request_id": string,"size_bytes"?: number,"storage_path": string,"uploaded_by": string
+                    "content_type"?: string,"created_at"?: string,"file_name": string,"id"?: string,"request_id": string,"size_bytes"?: number,"storage_path": string,"uploaded_by"?: string
                   }
                   Update: {
                     "content_type"?: string,"created_at"?: string,"file_name"?: string,"id"?: string,"request_id"?: string,"size_bytes"?: number,"storage_path"?: string,"uploaded_by"?: string
@@ -361,7 +361,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "budget_amount_pence"?: number,"carried_over_from"?: string | null,"changes_requested_stage"?: Database["public"]['Enums']["review_stage"] | null,"changes_snapshot"?: string | null,"closed_at"?: string | null,"created_at"?: string,"department_id"?: string | null,"expected_arrival"?: string | null,"id"?: string,"lead_time_days"?: number | null,"needed_by"?: string | null,"notes"?: string,"order_reference"?: string | null,"ordered_at"?: string | null,"ordered_by"?: string | null,"overdue_reminded_at"?: string | null,"prices_include_vat"?: boolean,"purpose"?: string,"ref"?: string | null,"refund_pence"?: number | null,"requester_id": string,"season_id": string,"shipping_included"?: boolean,"shipping_pence"?: number,"sponsor_amount_pence"?: number,"sponsor_full_value_pence"?: number | null,"sponsorship"?: Database["public"]['Enums']["sponsorship_type"],"status"?: Database["public"]['Enums']["request_status"],"status_before_return"?: Database["public"]['Enums']["request_status"] | null,"submitted_at"?: string | null,"subtotal_pence"?: number,"supplier_id"?: string | null,"title"?: string,"total_pence"?: number,"updated_at"?: string,"urgent"?: boolean,"vat_pence"?: number,"vat_rate_percent"?: number
+                    "budget_amount_pence"?: number,"carried_over_from"?: string | null,"changes_requested_stage"?: Database["public"]['Enums']["review_stage"] | null,"changes_snapshot"?: string | null,"closed_at"?: string | null,"created_at"?: string,"department_id"?: string | null,"expected_arrival"?: string | null,"id"?: string,"lead_time_days"?: number | null,"needed_by"?: string | null,"notes"?: string,"order_reference"?: string | null,"ordered_at"?: string | null,"ordered_by"?: string | null,"overdue_reminded_at"?: string | null,"prices_include_vat"?: boolean,"purpose"?: string,"ref"?: string | null,"refund_pence"?: number | null,"requester_id"?: string,"season_id": string,"shipping_included"?: boolean,"shipping_pence"?: number,"sponsor_amount_pence"?: number,"sponsor_full_value_pence"?: number | null,"sponsorship"?: Database["public"]['Enums']["sponsorship_type"],"status"?: Database["public"]['Enums']["request_status"],"status_before_return"?: Database["public"]['Enums']["request_status"] | null,"submitted_at"?: string | null,"subtotal_pence"?: number,"supplier_id"?: string | null,"title"?: string,"total_pence"?: number,"updated_at"?: string,"urgent"?: boolean,"vat_pence"?: number,"vat_rate_percent"?: number
                   }
                   Update: {
                     "budget_amount_pence"?: number,"carried_over_from"?: string | null,"changes_requested_stage"?: Database["public"]['Enums']["review_stage"] | null,"changes_snapshot"?: string | null,"closed_at"?: string | null,"created_at"?: string,"department_id"?: string | null,"expected_arrival"?: string | null,"id"?: string,"lead_time_days"?: number | null,"needed_by"?: string | null,"notes"?: string,"order_reference"?: string | null,"ordered_at"?: string | null,"ordered_by"?: string | null,"overdue_reminded_at"?: string | null,"prices_include_vat"?: boolean,"purpose"?: string,"ref"?: string | null,"refund_pence"?: number | null,"requester_id"?: string,"season_id"?: string,"shipping_included"?: boolean,"shipping_pence"?: number,"sponsor_amount_pence"?: number,"sponsor_full_value_pence"?: number | null,"sponsorship"?: Database["public"]['Enums']["sponsorship_type"],"status"?: Database["public"]['Enums']["request_status"],"status_before_return"?: Database["public"]['Enums']["request_status"] | null,"submitted_at"?: string | null,"subtotal_pence"?: number,"supplier_id"?: string | null,"title"?: string,"total_pence"?: number,"updated_at"?: string,"urgent"?: boolean,"vat_pence"?: number,"vat_rate_percent"?: number
@@ -623,7 +623,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "added_by": string,"created_at"?: string,"department_id": string,"id"?: string,"lead_time_days"?: number | null,"link"?: string,"manufacturer"?: string,"name": string,"needed_by"?: string | null,"part_number"?: string,"quantity"?: number | null,"request_id"?: string | null,"season_id": string,"shipped_from"?: string,"unit_price_pence"?: number | null,"updated_at"?: string
+                    "added_by"?: string,"created_at"?: string,"department_id": string,"id"?: string,"lead_time_days"?: number | null,"link"?: string,"manufacturer"?: string,"name": string,"needed_by"?: string | null,"part_number"?: string,"quantity"?: number | null,"request_id"?: string | null,"season_id": string,"shipped_from"?: string,"unit_price_pence"?: number | null,"updated_at"?: string
                   }
                   Update: {
                     "added_by"?: string,"created_at"?: string,"department_id"?: string,"id"?: string,"lead_time_days"?: number | null,"link"?: string,"manufacturer"?: string,"name"?: string,"needed_by"?: string | null,"part_number"?: string,"quantity"?: number | null,"request_id"?: string | null,"season_id"?: string,"shipped_from"?: string,"unit_price_pence"?: number | null,"updated_at"?: string
@@ -719,6 +719,9 @@ isOneToOne: false
                            },
 "can_edit_request":
 { Args: { "p_request_id": string }; Returns: boolean
+                           },
+"create_request_from_to_buy":
+{ Args: { "p_item_ids": (string)[] }; Returns: string
                            },
 "current_member_id":
 { Args: Record<PropertyKey, never>; Returns: string
