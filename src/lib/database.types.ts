@@ -826,6 +826,9 @@ isOneToOne: false
 "sponsor_balance":
 { Args: { "p_exclude_request"?: string,"p_season_id": string,"p_supplier_id": string }; Returns: number
                            },
+"start_new_season":
+{ Args: { "p_carry_to_buy"?: boolean,"p_carry_undelivered"?: boolean,"p_name": string }; Returns: string
+                           },
 "submit_claim":
 { Args: { "p_claim_id": string }; Returns: Database["public"]['Enums']["claim_status"]
                            },
