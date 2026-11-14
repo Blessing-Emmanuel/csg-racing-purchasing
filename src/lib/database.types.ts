@@ -734,6 +734,12 @@ isOneToOne: false
 "confirm_delivery_proof":
 { Args: { "p_proof_id": string }; Returns: undefined
                            },
+"copy_request_to_to_buy":
+{ Args: { "p_request_id": string }; Returns: number
+                           },
+"copy_sponsored_item_to_to_buy":
+{ Args: { "p_sponsored_item_id": string }; Returns: number
+                           },
 "create_request_from_to_buy":
 { Args: { "p_item_ids": (string)[] }; Returns: string
                            },

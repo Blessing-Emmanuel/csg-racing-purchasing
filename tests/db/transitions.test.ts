@@ -323,3 +323,17 @@ describe("sponsor money", () => {
     expect(await submit(U.mech, id)).toBe("submitted");
   });
 });
+
+describe("copy to to-buy list", () => {
+  it("copies a rejected request's items for whoever clicks, but not an open request", async () => {
+    const id = await makeDraft(db, U.mech, { items: [{ name: "Carbon sheet", quantity: 1, unit_price_pence: 42000 }] });
+    await submit(U.mech, id);
+    await db.as(U.pt);
+    expect(await db.fails("select public.copy_request_to_to_buy($1)", [id])).toMatch(/Only past requests/);
+    await review(U.tp, id, "reject", "Too expensive");
+    await db.as(U.pt);
+    await db.q("select public.copy_request_to_to_buy($1)", [id]);
+    const item = await db.one("select added_by from public.to_buy_items where name = 'Carbon sheet'");
+    expect(item.added_by).toBe(U.pt);
+  });
+});
