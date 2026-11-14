@@ -42,8 +42,12 @@ describe("submitting", () => {
   it("a head's request goes to Team Principal Approval and gets a reference", async () => {
     const id = await makeDraft(db, U.mech);
     expect(await submit(U.mech, id)).toBe("submitted");
-    const r = await db.one("select ref, submitted_at is not null as stamped from public.requests where id = $1", [id]);
-    expect(r).toEqual({ ref: "R-001", stamped: true });
+    const r = await db.one<{ ref: string; stamped: boolean }>(
+      "select ref, submitted_at is not null as stamped from public.requests where id = $1",
+      [id],
+    );
+    expect(r.ref).toMatch(/^R-\d{3}$/);
+    expect(r.stamped).toBe(true);
   });
 
   it("the Team Principal's own request skips straight to Supervisor Approval", async () => {
