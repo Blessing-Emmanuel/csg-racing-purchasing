@@ -68,7 +68,7 @@ describe("summariseMoney", () => {
   it("counts the whole cost across all departments, with sponsor money in the budget", () => {
     const m = summariseMoney(requests, { departmentId: null, departmentBudget: null, allBudgets: 10000, sponsorMoney: 2000 });
     expect(m).toEqual({ budget: 12000, spent: 1000 + 2000 + 500, committed: 400, pending: 150 });
-    expect(remaining(m)).toBe(12000 - 3500 - 400);
+    expect(remaining(m)).toBe(12000 - 3500);
   });
 
   it("counts only the budget part for a department", () => {

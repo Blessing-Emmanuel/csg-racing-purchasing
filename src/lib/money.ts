@@ -84,7 +84,11 @@ export function summariseMoney(
   return { budget, spent, committed, pending };
 }
 
-/** Remaining = budget − spent − committed. Null when there's no budget. */
+/**
+ * Current balance = budget − spent. Only money actually spent (ordered or
+ * delivered) comes off; approved requests don't until they're bought.
+ * Null when there's no budget.
+ */
 export function remaining(m: MoneySummary): number | null {
-  return m.budget == null ? null : m.budget - m.spent - m.committed;
+  return m.budget == null ? null : m.budget - m.spent;
 }

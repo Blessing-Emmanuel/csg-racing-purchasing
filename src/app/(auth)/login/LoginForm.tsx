@@ -37,9 +37,6 @@ export function LoginForm({ next }: { next?: string }) {
       <Link href="/forgot-password" className="self-center" style={{ fontSize: 14 }}>
         Forgot password?
       </Link>
-      <p className="muted text-center" style={{ fontSize: 12, lineHeight: 1.45 }}>
-        Reset links go to both your uni and backup emails.
-      </p>
     </form>
   );
 }

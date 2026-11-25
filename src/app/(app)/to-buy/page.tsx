@@ -8,6 +8,7 @@ import { orderBy, orderByBadge } from "@/lib/urgency";
 import { PageHeader } from "@/components/ui";
 import { AddItemForm } from "./AddItemForm";
 import { ToBuyTable, type ToBuyRow } from "./ToBuyTable";
+import { AutoSubmit } from "@/components/AutoSubmit";
 
 export const metadata: Metadata = { title: "To-buy list" };
 
@@ -86,7 +87,7 @@ export default async function ToBuyPage({ searchParams }: PageProps<"/to-buy">) 
             <input id="f-search" name="q" className="inp" placeholder="Search items" defaultValue={q} style={{ width: 220 }} />
             <label htmlFor="f-dept" className="sr-only-label">Department</label>
             <select id="f-dept" name="dept" className="inp" defaultValue={dept} style={{ width: 170 }}>
-              <option value="">All departments</option>
+              <option value="">All</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>{d.name}</option>
               ))}
@@ -101,7 +102,8 @@ export default async function ToBuyPage({ searchParams }: PageProps<"/to-buy">) 
                 </option>
               ))}
             </select>
-            <button type="submit" className="btn">Filter</button>
+            <button type="submit" className="btn">Search</button>
+            <AutoSubmit />
           </form>
         </div>
 

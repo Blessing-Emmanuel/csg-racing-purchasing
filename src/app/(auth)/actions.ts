@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { emailInUse, sendBackupEmailConfirmation } from "@/lib/backup-email";
 import { sendEach } from "@/lib/email";
 import { siteUrl } from "@/lib/env";
-import { MIN_PASSWORD_LENGTH, field, isEmail, safeNext, type FormState } from "@/lib/form";
+import { MIN_PASSWORD_LENGTH, emailVariants, field, isEmail, safeNext, type FormState } from "@/lib/form";
 import { findInvite } from "@/lib/invites";
 
 // One message for every sign-in failure, so the form never reveals which
@@ -15,17 +15,25 @@ const SIGN_IN_ERROR = "That email and password don't match an account.";
 
 /**
  * Finds the active member a typed email belongs to: their uni email, or their
- * backup email once it's confirmed. Returns the email their auth account uses.
+ * backup email once it's confirmed. A uni email matches with either uni domain.
+ * Returns the email their auth account uses.
  */
 async function findAccountByEmail(email: string) {
   const admin = createAdminClient();
   const columns = "id, auth_user_id, uni_email, backup_email, backup_email_confirmed_at, active";
-  let { data: member } = await admin.from("members").select(columns).eq("uni_email", email).maybeSingle();
+  const variants = emailVariants(email);
+  let { data: member } = await admin
+    .from("members")
+    .select(columns)
+    .in("uni_email", variants)
+    .limit(1)
+    .maybeSingle();
   if (!member) {
     ({ data: member } = await admin
       .from("members")
       .select(columns)
-      .eq("backup_email", email)
+      .in("backup_email", variants)
+      .limit(1)
       .not("backup_email_confirmed_at", "is", null)
       .maybeSingle());
   }

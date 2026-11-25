@@ -26,7 +26,7 @@ export const URGENCY_CLASS: Record<Urgency, string> = {
   late: "u u-late",
   urgent: "u u-urgent",
   at_risk: "u u-risk",
-  on_track: "u",
+  on_track: "u u-ok",
 };
 
 const RANK: Record<Urgency, number> = { late: 0, urgent: 1, at_risk: 2, on_track: 3 };

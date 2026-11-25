@@ -7,6 +7,7 @@ import { getSeasonRequests } from "@/lib/requests";
 import { formatDate, londonToday } from "@/lib/format";
 import { calendarEvents, monthGrid, monthTitle, shiftMonth, type CalendarKind } from "@/lib/calendar";
 import { PageHeader } from "@/components/ui";
+import { AutoSubmit } from "@/components/AutoSubmit";
 
 export const metadata: Metadata = { title: "Calendar" };
 
@@ -55,16 +56,14 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
             Department
           </label>
           <select id="c-dept" name="dept" className="inp" defaultValue={dept} style={{ width: 170 }}>
-            <option value="">All departments</option>
+            <option value="">All</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
               </option>
             ))}
           </select>
-          <button type="submit" className="btn">
-            Filter
-          </button>
+          <AutoSubmit />
         </form>
       </PageHeader>
 

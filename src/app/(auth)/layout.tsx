@@ -6,8 +6,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="screen-height flex items-center justify-center px-5 py-12">
       <div className="flex w-full max-w-[460px] flex-col gap-5">
         <div className="flex flex-col items-center gap-2.5 text-center">
-          <Logo width={240} />
-          <span className="muted" style={{ fontSize: 14 }}>
+          <Logo width={340} />
+          <span style={{ fontSize: 17, fontWeight: 600, color: "var(--text-3)" }}>
             Purchasing
           </span>
         </div>

@@ -11,11 +11,11 @@ insert into public.seasons (id, name, is_current) values
   ('00000000-0000-0000-0000-000000002627', '2026/27', true);
 
 insert into public.departments (id, name, sort_order) values
-  ('00000000-0000-0000-0000-0000000000d1', 'Electrical', 10),
-  ('00000000-0000-0000-0000-0000000000d2', 'Mechanical', 20),
-  ('00000000-0000-0000-0000-0000000000d3', 'Powertrain', 30),
+  ('00000000-0000-0000-0000-0000000000d1', 'Electrical', 30),
+  ('00000000-0000-0000-0000-0000000000d2', 'Mechanical', 10),
+  ('00000000-0000-0000-0000-0000000000d3', 'Powertrain', 20),
   ('00000000-0000-0000-0000-0000000000d4', 'Operations', 40),
-  ('00000000-0000-0000-0000-0000000000d5', 'Team-wide', 50);
+  ('00000000-0000-0000-0000-0000000000d5', 'Other', 50);
 
 insert into public.settings (id) values (1);
 
@@ -68,7 +68,7 @@ $$;
 -- Sample reference data
 -- -----------------------------------------------------------------------------
 
--- Budgets for the current season (Team-wide has none, so it shows spend only).
+-- Budgets for the current season (Other has none, so it shows spend only).
 insert into public.budgets (season_id, department_id, amount_pence) values
   ('00000000-0000-0000-0000-000000002627', '00000000-0000-0000-0000-0000000000d1', 300000),
   ('00000000-0000-0000-0000-000000002627', '00000000-0000-0000-0000-0000000000d2', 250000),

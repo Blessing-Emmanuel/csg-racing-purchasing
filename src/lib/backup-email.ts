@@ -2,13 +2,14 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
 import { siteUrl } from "@/lib/env";
+import { emailVariants } from "@/lib/form";
 import { hashToken, newToken } from "@/lib/tokens";
 
-/** Is this address already someone's uni or backup email? */
+/** Is this address (with either uni domain) already someone's uni or backup email? */
 export async function emailInUse(email: string, exceptMemberId?: string): Promise<boolean> {
   const admin = createAdminClient();
   for (const column of ["uni_email", "backup_email"] as const) {
-    let query = admin.from("members").select("id").eq(column, email);
+    let query = admin.from("members").select("id").in(column, emailVariants(email));
     if (exceptMemberId) query = query.neq("id", exceptMemberId);
     const { data } = await query.limit(1);
     if (data && data.length > 0) return true;

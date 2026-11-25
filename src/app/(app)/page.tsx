@@ -8,8 +8,9 @@ import { remaining, summariseMoney } from "@/lib/money";
 import { formatPence, formatShortDate, londonDay, londonToday } from "@/lib/format";
 import { requestUrgency, sortByUrgency, URGENCY_CLASS, URGENCY_LABEL } from "@/lib/urgency";
 import { ACTIVE_STATUSES, STATUS, type DisplayStatus } from "@/lib/status";
-import { Notice } from "@/components/ui";
+import { InfoTip, Notice } from "@/components/ui";
 import { DraftsTable } from "./DraftsTable";
+import { AutoSubmit } from "@/components/AutoSubmit";
 
 const NOTICES: Record<string, string> = {
   "draft-deleted": "Draft deleted.",
@@ -71,6 +72,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
     return { ...d, ...m };
   });
 
+  // The Budget column only shows once at least one department has a budget.
+  const anyBudget = deptBars.some((d) => d.budget != null);
+  // A department with no budget is drawn against the largest budget (or, with
+  // no budgets at all, the biggest spender) so the bars stay comparable.
+  const largestBudget = Math.max(0, ...deptBars.map((d) => d.budget ?? 0));
+  const largestUsed = Math.max(0, ...deptBars.map((d) => d.spent + d.committed));
+
   // ---------------------------------------------------------------- active list
   const active = requests.filter(
     (r) =>
@@ -94,7 +102,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
         <div className="flex flex-col gap-1">
           <h1 className="page-title">Dashboard</h1>
           <p className="muted">
-            Season {season.name} · {moneyDeptName ?? "All departments"}
+            Season {season.name}
+            {moneyDeptName && ` · ${moneyDeptName}`}
           </p>
         </div>
         {!season.readOnly && (
@@ -160,42 +169,51 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
           <h2 id="money-h" className="section-title">
             Money
           </h2>
-          <form method="get" className="flex items-center gap-2">
-            {fDept && <input type="hidden" name="dept" value={fDept} />}
-            {fStatus && <input type="hidden" name="status" value={fStatus} />}
-            {onlyMine && <input type="hidden" name="mine" value="1" />}
-            <label htmlFor="money-dept" className="muted" style={{ fontSize: 13 }}>
-              Show
-            </label>
-            <select id="money-dept" name="money" className="inp" defaultValue={moneyDept} style={{ width: 200 }}>
-              <option value="">All departments</option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
-            <button type="submit" className="btn">
-              Show
-            </button>
-          </form>
+          <div className="flex flex-wrap items-center gap-5">
+            {/* The money we have to start with, shown once rather than as a card. */}
+            <span className="inline-flex items-center gap-2">
+              <span className="muted" style={{ fontSize: 13 }}>
+                Budget
+              </span>
+              <strong style={{ fontSize: 17 }}>{money.budget == null ? "Not set" : formatPence(money.budget)}</strong>
+              <InfoTip label="About the budget">
+                How much money we have
+              </InfoTip>
+            </span>
+            <form method="get" className="flex items-center gap-2">
+              {fDept && <input type="hidden" name="dept" value={fDept} />}
+              {fStatus && <input type="hidden" name="status" value={fStatus} />}
+              {onlyMine && <input type="hidden" name="mine" value="1" />}
+              <label htmlFor="money-dept" className="muted" style={{ fontSize: 13 }}>
+                Show
+              </label>
+              <select id="money-dept" name="money" className="inp" defaultValue={moneyDept} style={{ width: 200 }}>
+                <option value="">All</option>
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+              <AutoSubmit />
+            </form>
+          </div>
         </div>
-        <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>
-          <MoneyCard label="Budget" value={money.budget == null ? "Not set" : formatPence(money.budget)} note={moneyDept ? "Department budget" : "Includes sponsor money"} />
-          <MoneyCard label="Spent" value={formatPence(money.spent)} note="Ordered or delivered, minus refunds" />
-          <MoneyCard label="Committed" value={formatPence(money.committed)} note="Approved, not ordered yet" />
-          <MoneyCard label="Pending" value={formatPence(money.pending)} note="Waiting for approval" />
+        {/* Current balance = budget − spent. Nothing comes off until it's bought. */}
+        <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
           <MoneyCard
-            label="Remaining"
+            label="Current balance"
             highlight
             value={left == null ? "—" : formatPence(left)}
-            note={left == null ? "No budget set" : `${formatPence(left - money.pending)} if pending is approved`}
+            info="How much money we have left"
           />
+          <MoneyCard label="Spent" value={formatPence(money.spent)} info="How much we have spent" />
+          <MoneyCard label="Approved" value={formatPence(money.committed)} info="How much has been approved but not bought yet" />
         </div>
       </section>
 
       {/* ---------------- spend by department */}
-      <section className="card flex flex-col gap-4" aria-labelledby="dept-h" style={{ padding: 20 }}>
+      <section className="card flex flex-col gap-6" aria-labelledby="dept-h" style={{ padding: "26px 28px" }}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="dept-h" className="section-title">
             Spend by department
@@ -203,8 +221,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
           <div className="muted flex flex-wrap gap-4" style={{ fontSize: 13 }}>
             {[
               ["Spent", "var(--bar-spent)"],
-              ["Committed", "var(--bar-committed)"],
-              ["Pending", "var(--bar-pending)"],
+              ["Approved", "var(--bar-committed)"],
             ].map(([label, colour]) => (
               <span key={label} className="inline-flex items-center gap-1.5">
                 <span style={{ width: 12, height: 12, borderRadius: 3, background: colour }} />
@@ -213,24 +230,24 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
             ))}
           </div>
         </div>
-        <div className="grid items-center gap-x-4 gap-y-3.5" style={{ gridTemplateColumns: "minmax(90px, 140px) minmax(0, 1fr) minmax(110px, 200px)" }}>
+        <div
+          className="grid items-center gap-x-8 gap-y-6"
+          style={{ gridTemplateColumns: anyBudget ? "minmax(110px, 170px) minmax(0, 1fr) minmax(140px, 220px)" : "minmax(110px, 170px) minmax(0, 1fr)" }}
+        >
+          {anyBudget && [
+            <span key="h-n" />,
+            <span key="h-b" />,
+            <span key="h-t" className="kicker text-right" style={{ marginBottom: -12 }}>
+              Budget
+            </span>,
+          ]}
           {deptBars.map((d) => {
-            const used = d.spent + d.committed + d.pending;
-            if (d.budget == null) {
-              return [
-                <span key={`${d.id}-n`} style={{ fontWeight: 600 }}>
-                  {d.name}
-                </span>,
-                <span key={`${d.id}-b`} className="muted" style={{ fontSize: 13 }}>
-                  No budget set
-                </span>,
-                <span key={`${d.id}-t`} className="muted text-right">
-                  {formatPence(d.spent)} spent
-                </span>,
-              ];
-            }
-            const scale = Math.max(d.budget, used, 1);
-            const pct = (n: number) => `${((n / scale) * 100).toFixed(1)}%`;
+            const used = d.spent + d.committed;
+            // A department's bar runs up to its budget.
+            const scale = Math.max(d.budget ?? (largestBudget || largestUsed), used, 1);
+            const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(1)}%`;
+            // Red only when spent + committed (money that's gone or promised) is over budget.
+            const over = d.budget != null && d.spent + d.committed > d.budget;
             return [
               <span key={`${d.id}-n`} style={{ fontWeight: 600 }}>
                 {d.name}
@@ -239,15 +256,21 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
                 key={`${d.id}-b`}
                 className="bar"
                 role="img"
-                aria-label={`${d.name}: spent ${formatPence(d.spent)}, committed ${formatPence(d.committed)}, pending ${formatPence(d.pending)}, budget ${formatPence(d.budget)}`}
+                aria-label={`${d.name}: spent ${formatPence(d.spent)}, approved ${formatPence(d.committed)}, ${d.budget == null ? "no budget" : `budget ${formatPence(d.budget)}`}`}
               >
-                <div style={{ width: pct(d.spent), background: "var(--bar-spent)" }} />
-                <div style={{ width: pct(d.committed), background: "var(--bar-committed)" }} />
-                <div style={{ width: pct(d.pending), background: "var(--bar-pending)" }} />
+                {/* The filled part, with its own rounded end. Segment widths are shares of it. */}
+                {used > 0 && (
+                  <div className="bar-fill" style={{ width: pct(used, scale) }}>
+                    {d.spent > 0 && <div style={{ width: pct(d.spent, used), background: "var(--bar-spent)" }} />}
+                    {d.committed > 0 && <div style={{ width: pct(d.committed, used), background: "var(--bar-committed)" }} />}
+                  </div>
+                )}
               </div>,
-              <span key={`${d.id}-t`} className="muted text-right" style={used > d.budget ? { color: "var(--danger)" } : undefined}>
-                {formatPence(d.spent + d.committed)} of {formatPence(d.budget)}
-              </span>,
+              anyBudget && (
+                <span key={`${d.id}-t`} className="muted text-right" style={over ? { color: "var(--danger)" } : undefined}>
+                  {d.budget == null ? "—" : `${formatPence(d.spent + d.committed)} of ${formatPence(d.budget)}`}
+                </span>
+              ),
             ];
           })}
         </div>
@@ -255,14 +278,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
 
       {/* ---------------- active requests */}
       <section aria-labelledby="active-h" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
             <h2 id="active-h" className="section-title">
               Active requests
             </h2>
-            <p className="muted" style={{ fontSize: 13 }}>
-              Sorted by urgency: late, urgent, at risk, on track
-            </p>
           </div>
           <form method="get" className="flex flex-wrap items-center gap-2">
             {moneyDept && <input type="hidden" name="money" value={moneyDept} />}
@@ -270,7 +290,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
               Department
             </label>
             <select id="f-dept" name="dept" className="inp" defaultValue={fDept} style={{ width: 170 }}>
-              <option value="">All departments</option>
+              <option value="">All</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
@@ -292,9 +312,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
               <input type="checkbox" name="mine" value="1" className="chk" defaultChecked={onlyMine} />
               Only mine
             </label>
-            <button type="submit" className="btn">
-              Filter
-            </button>
+            <AutoSubmit />
           </form>
         </div>
         <div className="card tblwrap">
@@ -376,14 +394,15 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
   );
 }
 
-function MoneyCard({ label, value, note, highlight }: { label: string; value: string; note: string; highlight?: boolean }) {
+/** One money figure, with an ⓘ in the top-right corner that explains it. */
+function MoneyCard({ label, value, info, highlight }: { label: string; value: string; info: string; highlight?: boolean }) {
   return (
     <div className="card flex flex-col gap-1.5" style={{ padding: 16, borderColor: highlight ? "var(--primary)" : undefined }}>
-      <span className="kicker">{label}</span>
+      <div className="flex items-center justify-between gap-2">
+        <span className="kicker">{label}</span>
+        <InfoTip label={`About ${label.toLowerCase()}`}>{info}</InfoTip>
+      </div>
       <span style={{ fontWeight: 700, fontSize: 24 }}>{value}</span>
-      <span className="muted" style={{ fontSize: 12 }}>
-        {note}
-      </span>
     </div>
   );
 }

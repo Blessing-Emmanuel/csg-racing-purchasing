@@ -16,6 +16,22 @@ export function isEmail(s: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 }
 
+// The uni's two email domains deliver to the same mailbox, so
+// name@city.ac.uk and name@citystgeorges.ac.uk are the same person.
+const UNI_DOMAINS = ["city.ac.uk", "citystgeorges.ac.uk"];
+
+/**
+ * Every spelling of an email that belongs to the same person: for a uni
+ * address that's both domains, otherwise just the address itself.
+ */
+export function emailVariants(email: string): string[] {
+  const at = email.lastIndexOf("@");
+  const domain = email.slice(at + 1);
+  if (at < 1 || !UNI_DOMAINS.includes(domain)) return [email];
+  const local = email.slice(0, at);
+  return UNI_DOMAINS.map((d) => `${local}@${d}`);
+}
+
 /** Only allow redirects to paths inside this app ("/x", not "//evil.com"). */
 export function safeNext(next: string | null | undefined, fallback = "/"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;

@@ -66,3 +66,24 @@ export function Notice({ text, tone = "ok" }: { text?: string | null; tone?: "ok
     </p>
   );
 }
+
+/**
+ * A small ⓘ button that shows an explanation while hovered or focused.
+ * Works with the keyboard too: tabbing to the button opens it.
+ */
+export function InfoTip({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <span className="tip tip-sm">
+      <button type="button" aria-label={label}>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="11" x2="12" y2="17" />
+          <line x1="12" y1="7" x2="12" y2="7.01" />
+        </svg>
+      </button>
+      <span className="tipbox" role="tooltip">
+        {children}
+      </span>
+    </span>
+  );
+}

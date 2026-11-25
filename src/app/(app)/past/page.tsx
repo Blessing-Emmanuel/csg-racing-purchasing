@@ -9,6 +9,7 @@ import { formatPence, formatShortDate, londonDay, roleLabel } from "@/lib/format
 import { PAST_STATUSES, STATUS, type DisplayStatus } from "@/lib/status";
 import { PageHeader } from "@/components/ui";
 import { CopyButton } from "./CopyButton";
+import { AutoSubmit } from "@/components/AutoSubmit";
 
 export const metadata: Metadata = { title: "Past requests" };
 
@@ -149,7 +150,7 @@ export default async function PastRequestsPage({ searchParams }: PageProps<"/pas
           Department
         </label>
         <select id="f-dept" name="dept" className="inp" defaultValue={dept} style={{ width: 170 }}>
-          <option value="">All departments</option>
+          <option value="">All</option>
           {departments.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -171,8 +172,9 @@ export default async function PastRequestsPage({ searchParams }: PageProps<"/pas
             ))}
         </select>
         <button type="submit" className="btn">
-          Filter
+          Search
         </button>
+        <AutoSubmit />
       </form>
 
       <div className="card tblwrap">

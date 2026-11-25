@@ -8,6 +8,7 @@ import { formatPence, formatShortDate, formatShortDateTime, londonDay, penceToIn
 import { auditItem, describeAudit } from "@/lib/audit";
 import { PageHeader } from "@/components/ui";
 import { OverrideButton } from "../approvals/OverrideButton";
+import { AutoSubmit } from "@/components/AutoSubmit";
 import {
   AddDepartmentButton,
   AddSupplierButton,
@@ -306,9 +307,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                 ))}
               <option value="system">System (signup, scheduled jobs)</option>
             </select>
-            <button type="submit" className="btn">
-              Filter
-            </button>
+            <AutoSubmit />
             <a className="btn" href={`/admin/audit.csv${who ? `?who=${encodeURIComponent(who)}` : ""}`} download>
               Export CSV
             </a>

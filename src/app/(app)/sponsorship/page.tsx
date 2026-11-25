@@ -8,6 +8,7 @@ import { formatPence, formatShortDate, londonDay, plural, roleLabel } from "@/li
 import { STATUS, type DisplayStatus } from "@/lib/status";
 import { Notice, PageHeader } from "@/components/ui";
 import { AcknowledgeButton, LogMoneyButton } from "./SponsorshipForms";
+import { AutoSubmit } from "@/components/AutoSubmit";
 
 export const metadata: Metadata = { title: "Sponsorship" };
 
@@ -208,9 +209,7 @@ export default async function SponsorshipPage({ searchParams }: PageProps<"/spon
               <option value="waiting">Waiting for finance</option>
               <option value="done">Acknowledged</option>
             </select>
-            <button type="submit" className="btn">
-              Filter
-            </button>
+            <AutoSubmit />
           </form>
         </div>
         <div className="card tblwrap">

@@ -265,9 +265,14 @@ select.inp { padding-right: 32px; }
 
 /* Tooltip (the ⓘ next to entry mode) */
 .tip { position: relative; display: inline-flex; }
-.tip button { width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--border-input); background: var(--surface); color: var(--text-3); cursor: help; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.tip button { width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--border-input); background: var(--surface); color: var(--text-3); cursor: default; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
 .tipbox { display: none; position: absolute; right: 0; top: 36px; z-index: 5; width: 320px; max-width: 80vw; padding: 12px 14px; border-radius: 8px; background: #16181d; color: #ffffff; font-size: 13px; line-height: 1.45; }
 .tip:hover .tipbox, .tip:focus-within .tipbox { display: block; }
+.tip button { transition: color .15s, border-color .15s; }
+.tip:hover button, .tip button:focus-visible { color: var(--primary); border-color: var(--primary); }
+/* Smaller version for card corners (see InfoTip in components/ui.tsx) */
+.tip-sm button { width: 22px; height: 22px; }
+.tip-sm .tipbox { top: 28px; width: 260px; font-size: 12.5px; font-weight: 400; text-transform: none; letter-spacing: normal; }
 
 /* ---------------------------------------------------------------- pills and badges */
 
@@ -282,9 +287,11 @@ select.inp { padding-right: 32px; }
 
 /* Urgency badges */
 .u { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; font-weight: 600; font-size: 12px; white-space: nowrap; border: 1.5px solid var(--border-input); color: var(--text-3); background: var(--surface); }
-.u-late { border-color: var(--late); color: var(--late); }
-.u-urgent { border-color: var(--text); background: var(--text); color: var(--bg); }
-.u-risk { border-color: var(--risk-border); color: var(--risk-fg); }
+/* Each level has its own fill, from solid red (late) down to green (on track). */
+.u-late { border-color: var(--late); background: var(--late); color: var(--bg); }
+.u-urgent { border-color: var(--danger-border); background: var(--rejected-bg); color: var(--rejected-fg); }
+.u-risk { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-fg); }
+.u-ok { border-color: transparent; background: var(--approved-bg); color: var(--approved-fg); }
 
 .tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; font-weight: 500; font-size: 12px; background: var(--subtle); color: var(--text-3); white-space: nowrap; }
 .tag-full { background: var(--text); color: var(--bg); font-weight: 600; }
@@ -329,7 +336,12 @@ select.inp { padding-right: 32px; }
 .nav button.navbtn.hl { position: relative; z-index: 51; background: var(--surface); color: var(--primary); font-weight: 600; box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--primary); }
 
 /* Spend bars */
-.bar { display: flex; height: 12px; border-radius: 6px; background: var(--bar-track); overflow: hidden; }
+/* The track is slightly sunken; the filled part has a soft top highlight and
+   a darker bottom edge so it reads as a solid shape without a border. */
+.bar { display: flex; height: 16px; border-radius: 999px; background: var(--bar-track); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .14); }
+.bar-fill { display: flex; height: 100%; border-radius: 999px; overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+.bar-fill > div { height: 100%; background-image: linear-gradient(to bottom, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, .10)); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .14); }
+.bar-fill > div + div { border-left: 2px solid var(--surface); }
 
 /* ---------------------------------------------------------------- request detail */
 
