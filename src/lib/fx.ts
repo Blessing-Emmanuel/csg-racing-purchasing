@@ -50,3 +50,36 @@ export async function getRate(currency: Currency): Promise<Rate | null> {
     return null;
   }
 }
+
+/**
+ * Countries a request can ship from, with the currency their prices are
+ * usually in (null where it's a currency we don't offer, so the requester
+ * picks). Picking a country sets the request's currency; it can be changed.
+ */
+export const COUNTRIES: { name: string; currency: Currency | null }[] = [
+  { name: "United Kingdom", currency: "GBP" },
+  { name: "Austria", currency: "EUR" },
+  { name: "Belgium", currency: "EUR" },
+  { name: "Canada", currency: null },
+  { name: "China", currency: "CNY" },
+  { name: "Czech Republic", currency: null },
+  { name: "Denmark", currency: null },
+  { name: "Finland", currency: "EUR" },
+  { name: "France", currency: "EUR" },
+  { name: "Germany", currency: "EUR" },
+  { name: "Hong Kong", currency: null },
+  { name: "India", currency: null },
+  { name: "Ireland", currency: "EUR" },
+  { name: "Italy", currency: "EUR" },
+  { name: "Japan", currency: "JPY" },
+  { name: "Netherlands", currency: "EUR" },
+  { name: "Poland", currency: null },
+  { name: "Portugal", currency: "EUR" },
+  { name: "South Korea", currency: null },
+  { name: "Spain", currency: "EUR" },
+  { name: "Sweden", currency: null },
+  { name: "Switzerland", currency: null },
+  { name: "Taiwan", currency: null },
+  { name: "United States", currency: "USD" },
+  { name: "Other", currency: null },
+];

@@ -8,7 +8,7 @@ Main features:
 - purchase requests with items, VAT and shipping, attachments and drafts that save themselves
 - the two-step approval flow, with comments and an activity timeline
 - ordering, proof of delivery (a photo confirmed by someone else) and returns
-- a cap that stops people submitting new requests while too many deliveries are overdue for proof
+- reminders when a delivery is overdue for proof
 - budgets per department, sponsor money and sponsored items
 - reimbursement claims for things people paid for themselves
 - a calendar of order-by, needed-by and arrival dates

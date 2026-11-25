@@ -90,13 +90,3 @@ export async function decideReturn(_prev: FormState, formData: FormData): Promis
   if (error) return { error: error.message };
   return done(field(formData, "request_id"), approve ? "Return approved." : "Return declined.");
 }
-
-export async function overrideBlock(_prev: FormState, formData: FormData): Promise<FormState> {
-  await requireMember();
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("override_proof_block", { p_member_id: field(formData, "member_id") });
-  if (error) return { error: error.message };
-  revalidatePath("/approvals");
-  revalidatePath("/admin");
-  return { message: "Override given for 7 days." };
-}

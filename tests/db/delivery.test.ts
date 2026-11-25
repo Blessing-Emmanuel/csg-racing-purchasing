@@ -104,43 +104,14 @@ describe("proof of delivery", () => {
   });
 });
 
-describe("the overdue cap", () => {
-  it("blocks submitting at 3 overdue proofs, but drafts can still be written", async () => {
-    for (let i = 0; i < 3; i++) await ordered(U.mech, "current_date - 2");
-    const draft = await makeDraft(db, U.mech); // writing a draft still works
-    await db.as(U.mech);
-    expect(await db.fails("select public.submit_request($1)", [draft])).toMatch(/3 deliveries overdue for proof/);
-    const blocked = await db.q<{ member_id: string; overdue: number }>("select * from public.blocked_members()");
-    expect(blocked.find((b) => b.member_id === U.mech)?.overdue).toBe(3);
-  });
-
-  it("2 overdue is a warning, not a block", async () => {
-    for (let i = 0; i < 2; i++) await ordered(U.mech, "current_date - 2");
+describe("overdue proofs", () => {
+  it("never stop anyone submitting new requests", async () => {
+    for (let i = 0; i < 4; i++) await ordered(U.mech, "current_date - 2");
+    const { n } = await db.one<{ n: number }>("select public.overdue_count($1) as n", [U.mech]);
+    expect(Number(n)).toBe(4);
     const draft = await makeDraft(db, U.mech);
     await db.as(U.mech);
     expect((await db.one("select public.submit_request($1) as s", [draft])).s).toBe("submitted");
-  });
-
-  it("the Team Principal or the admin can override for 7 days; others can't", async () => {
-    for (let i = 0; i < 3; i++) await ordered(U.mech, "current_date - 2");
-    for (const other of [U.sup, U.pt, U.mech]) {
-      await db.as(other);
-      expect(await db.fails("select public.override_proof_block($1)", [U.mech])).toMatch(/Only the Team Principal or the admin/);
-    }
-    await db.as(U.admin);
-    await db.q("select public.override_proof_block($1)", [U.mech]);
-    const draft = await makeDraft(db, U.mech);
-    await db.as(U.mech);
-    expect((await db.one("select public.submit_request($1) as s", [draft])).s).toBe("submitted");
-  });
-
-  it("confirmed proof clears the overdue count", async () => {
-    const id = await ordered(U.mech, "current_date - 2");
-    const proof = await addProof(U.mech, id);
-    await db.as(U.ops);
-    await db.q("select public.confirm_delivery_proof($1)", [proof]);
-    const n = await db.one("select public.overdue_count($1) as n", [U.mech]);
-    expect(n.n).toBe(0);
   });
 });
 

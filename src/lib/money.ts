@@ -51,6 +51,41 @@ export type MoneyRequest = {
   refund_pence: number | null;
 };
 
+/** The fields of a reimbursement claim that matter for money. */
+export type MoneyClaim = {
+  status: string;
+  department_id: string | null;
+  price_pence: number | null;
+  price_includes_vat: boolean;
+  receipt_path: string | null;
+};
+
+/**
+ * Reimbursement claims in the same shape as requests, so they count in the
+ * money figures. Someone paid with their own money, so the team owes it:
+ *   approved and bought (proof of payment added), or paid → spent
+ *   approved to buy (not bought yet)                     → approved
+ *   waiting for approval                                  → pending
+ * Drafts and rejected claims don't count. Prices entered without VAT have it
+ * added at the current rate.
+ */
+export function claimsAsMoney(claims: MoneyClaim[], vatRatePercent: number): MoneyRequest[] {
+  return claims.flatMap((c) => {
+    const price = c.price_pence ?? 0;
+    const total = c.price_includes_vat ? price : Math.round((price * (100 + vatRatePercent)) / 100);
+    const status =
+      c.status === "paid" || (c.status === "approved" && c.receipt_path)
+        ? "delivered"
+        : c.status === "approved"
+          ? "approved"
+          : ["submitted", "awaiting_supervisor", "changes_requested"].includes(c.status)
+            ? "submitted"
+            : null;
+    if (!status) return [];
+    return [{ status, department_id: c.department_id, total_pence: total, budget_amount_pence: total, refund_pence: null }];
+  });
+}
+
 const SPENT = new Set(["ordered", "delivered", "return_requested", "returned"]);
 const COMMITTED = new Set(["approved"]);
 const PENDING = new Set(["submitted", "awaiting_supervisor", "changes_requested"]);

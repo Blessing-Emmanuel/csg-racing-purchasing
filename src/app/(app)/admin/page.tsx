@@ -7,7 +7,6 @@ import { getDepartments, getMembers, getSettings } from "@/lib/settings";
 import { formatPence, formatShortDate, formatShortDateTime, londonDay, penceToInput, plural, roleLabel } from "@/lib/format";
 import { auditItem, describeAudit } from "@/lib/audit";
 import { PageHeader } from "@/components/ui";
-import { OverrideButton } from "../approvals/OverrideButton";
 import { AutoSubmit } from "@/components/AutoSubmit";
 import {
   AddDepartmentButton,
@@ -49,7 +48,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   if (who === "system") auditQuery = auditQuery.is("actor_id", null);
   else if (who) auditQuery = auditQuery.eq("actor_id", who);
 
-  const [{ data: memberRows }, { data: invites }, { data: budgets }, { data: suppliers }, { data: requests }, { data: funds }, { data: blocked }, { data: audit }] =
+  const [{ data: memberRows }, { data: invites }, { data: budgets }, { data: suppliers }, { data: requests }, { data: funds }, { data: audit }] =
     await Promise.all([
       supabase.from("members").select("id, backup_email_confirmed_at, pending_backup_email, department_id, created_at").order("created_at"),
       supabase.from("invites").select("member_id, created_at, used_at, expires_at").order("created_at", { ascending: false }),
@@ -57,13 +56,11 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       supabase.from("suppliers").select("*").order("name"),
       supabase.from("requests").select("supplier_id, status, sponsorship, sponsor_amount_pence, season_id"),
       supabase.from("sponsor_funds").select("supplier_id, amount_pence").eq("season_id", season.id),
-      supabase.rpc("blocked_members"),
       auditQuery,
     ]);
 
   const extra = new Map((memberRows ?? []).map((m) => [m.id, m]));
   const latestInvite = (id: string) => (invites ?? []).find((i) => i.member_id === id);
-  const memberById = new Map(members.map((m) => [m.id, m]));
 
   // Members: active people first (signed up, then invited), inactive last.
   const people = [...members].sort((a, b) => Number(b.active) - Number(a.active) || Number(!!b.auth_user_id) - Number(!!a.auth_user_id));
@@ -180,25 +177,6 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         </p>
       </section>
 
-      {/* ---------------- blocked */}
-      {(blocked ?? []).length > 0 && (
-        <section className="card sec" aria-labelledby="blk-h">
-          <h2 id="blk-h">Blocked from submitting</h2>
-          {(blocked ?? []).map((b) => {
-            const m = memberById.get(b.member_id);
-            return (
-              <div key={b.member_id} className="flex flex-wrap items-center justify-between gap-3" style={{ padding: "12px 14px", borderRadius: 8, background: "var(--bg)" }}>
-                <span>
-                  <strong>{m?.full_name}</strong> ({m ? roleLabel(m) : ""}) · {plural(b.overdue, "overdue proof")} ({b.refs.join(", ")})
-                  {b.override_until && <span className="muted"> · override until {formatShortDate(londonDay(b.override_until))}</span>}
-                </span>
-                {!b.override_until && <OverrideButton memberId={b.member_id} />}
-              </div>
-            );
-          })}
-        </section>
-      )}
-
       {/* ---------------- departments and budgets */}
       <section className="card sec" aria-labelledby="bud-h">
         <div className="sechead">
@@ -284,7 +262,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           <div className="sechead">
             <h2 id="rul-h">Rules</h2>
           </div>
-          <RulesForm cap={settings.overdue_cap} risk={settings.at_risk_days} vat={settings.vat_rate_percent} />
+          <RulesForm risk={settings.at_risk_days} vat={settings.vat_rate_percent} />
         </section>
       </div>
 

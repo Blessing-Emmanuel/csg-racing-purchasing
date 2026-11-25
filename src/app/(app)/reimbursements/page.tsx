@@ -38,6 +38,11 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
   const selected = visible.find((c) => c.id === str("claim")) ?? null;
   const editing = visible.find((c) => c.id === str("edit") && c.claimant_id === me.id && ["draft", "changes_requested"].includes(c.status)) ?? null;
 
+  // Bank details (private): RLS only returns them to the claimant and the Supervisor.
+  const bankFor = async (claimId: string | undefined) =>
+    claimId ? (await supabase.from("claim_bank_details").select("*").eq("claim_id", claimId).maybeSingle()).data : null;
+  const [editBank, selectedBank] = await Promise.all([bankFor(editing?.id), bankFor(selected?.id)]);
+
   const [{ data: reviews }, receiptUrl] = await Promise.all([
     selected
       ? supabase
@@ -69,6 +74,10 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
           notes: c.notes,
           receipt_path: c.receipt_path,
           receipt_name: c.receipt_name,
+          account_name: editBank?.account_name ?? "",
+          bank_name: editBank?.bank_name ?? "",
+          sort_code: editBank?.sort_code ?? "",
+          account_number: editBank?.account_number ?? "",
         }
       : {
           id: null,
@@ -83,6 +92,10 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
           notes: "",
           receipt_path: null,
           receipt_name: null,
+          account_name: "",
+          bank_name: "",
+          sort_code: "",
+          account_number: "",
         };
 
   // Whose turn is it on the selected claim?
@@ -101,7 +114,7 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
     <>
       <PageHeader
         title="Reimbursement claims"
-        subtitle="For things you paid for with your own money. Separate from purchase requests. Claims need Team Principal Approval, then Supervisor Approval. The supervisor pays you back."
+        subtitle="For things you paid for yourself, approved by the Team Principal and then the Supervisor."
       />
       <Notice text={NOTICES[str("notice")]} />
 
@@ -140,7 +153,7 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
               <span>{formatDate(sel.bought_on)}</span>
             </div>
             <div>
-              <span className="kicker">Receipt</span>
+              <span className="kicker">Proof of payment</span>
               <span>
                 {receiptUrl ? (
                   <a href={receiptUrl} target="_blank" rel="noopener noreferrer">
@@ -151,6 +164,17 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
                 )}
               </span>
             </div>
+            {/* Private: only returned to the claimant and the Supervisor. */}
+            {selectedBank && (
+              <div>
+                <span className="kicker">Pay back to</span>
+                <span>
+                  {selectedBank.account_name} · {selectedBank.bank_name}
+                  <br />
+                  Sort code {selectedBank.sort_code.replace(/(\d{2})(\d{2})(\d{2})/, "$1-$2-$3")} · Account {selectedBank.account_number}
+                </span>
+              </div>
+            )}
           </div>
           <div className="flex flex-col gap-1">
             <span className="kicker">Why it was needed</span>
@@ -180,7 +204,7 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
           {reviewStage && <ClaimReview claimId={sel.id} stageLabel={reviewStage} />}
           {!season.readOnly && me.is_supervisor && sel.status === "approved" && sel.receipt_path && <ClaimPay claimId={sel.id} />}
           {!season.readOnly && me.is_supervisor && sel.status === "approved" && !sel.receipt_path && (
-            <p className="muted">Approved to buy. It can be paid once the claimant adds the receipt.</p>
+            <p className="muted">Approved to buy. It can be paid once the claimant adds proof of payment.</p>
           )}
           {!season.readOnly && claimantIsMe && !sel.receipt_path && !["paid", "rejected", "draft", "changes_requested"].includes(sel.status) && (
             <ClaimReceipt claimId={sel.id} plannedDate={sel.bought_on} />
@@ -212,7 +236,7 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
                 <th>Claimed by</th>
                 <th className="num">Amount</th>
                 <th>Bought</th>
-                <th>Receipt</th>
+                <th>Proof of payment</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -250,7 +274,7 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
           </table>
         </div>
         <p className="muted" style={{ fontSize: 14 }}>
-          The supervisor marks a claim as paid and adds the date.
+          The supervisor marks a claim as paid.
         </p>
       </section>
     </>

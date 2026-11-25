@@ -20,7 +20,7 @@ export function AddItemForm({ departments, defaultDepartmentId }: { departments:
   }, [state]);
 
   return (
-    <form ref={formRef} action={action} className="card flex flex-col gap-3" style={{ padding: 20 }} aria-label="Add to the to-buy wishlist">
+    <form ref={formRef} action={action} className="card flex flex-col gap-3" style={{ padding: 20 }} aria-label="Add to the to-buy wishlist" data-tour="to-buy-add">
       <FormMessage state={state} />
       <div className="flex flex-wrap items-end gap-3">
         <div style={{ flex: "3 1 320px" }}>

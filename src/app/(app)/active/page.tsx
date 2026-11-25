@@ -53,7 +53,7 @@ export default async function ActiveRequestsPage({ searchParams }: PageProps<"/a
   return (
     <>
       <PageHeader title="Active requests" subtitle={`Season ${season.name}`} />
-      <section aria-label="Active requests" className="flex flex-col gap-3">
+      <section aria-label="Active requests" className="flex flex-col gap-3" data-tour="active-list">
         <form method="get" className="flex flex-wrap items-center gap-2">
           <label htmlFor="f-dept" className="sr-only-label">
             Department

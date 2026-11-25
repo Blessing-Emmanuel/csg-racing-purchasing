@@ -4,14 +4,13 @@ import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getSelectedSeason } from "@/lib/season";
-import { getMembers, getSettings } from "@/lib/settings";
+import { getSettings } from "@/lib/settings";
 import { getSeasonRequests, type RequestRow } from "@/lib/requests";
 import { formatDate, formatPence, formatShortDate, londonDay, londonToday, plural, roleLabel } from "@/lib/format";
 import { requestUrgency, sortByUrgency, URGENCY_CLASS, URGENCY_LABEL } from "@/lib/urgency";
 import { STATUS } from "@/lib/status";
 import { claimStatusLabel } from "@/lib/claims";
 import { PageHeader } from "@/components/ui";
-import { OverrideButton } from "./OverrideButton";
 
 export const metadata: Metadata = { title: "Approvals" };
 
@@ -25,7 +24,7 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
   const me = await requireMember();
   if (!me.is_team_principal && !me.is_supervisor) redirect("/");
   const params = await searchParams;
-  const [season, settings, members] = await Promise.all([getSelectedSeason(), getSettings(), getMembers()]);
+  const [season, settings] = await Promise.all([getSelectedSeason(), getSettings()]);
   const today = londonToday();
   const all = await getSeasonRequests(season.id);
   const supabase = await createClient();
@@ -59,8 +58,6 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
   ];
   const tab = tabs.find((t) => t.key === params.tab)?.key ?? "waiting";
 
-  const { data: blocked } = await supabase.rpc("blocked_members");
-  const memberById = new Map(members.map((m) => [m.id, m]));
 
   const requestCard = (r: RequestRow, action: { label: string; primary?: boolean }, extraMeta?: string[]) => {
     const u = requestUrgency(r, today, settings.at_risk_days);
@@ -191,25 +188,6 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
           (returns.length ? returns.map((r) => requestCard(r, { label: "Review", primary: true })) : empty("No return requests."))}
       </div>
 
-      <section className="card sec" aria-labelledby="blk-h">
-        <h2 id="blk-h">Blocked from submitting</h2>
-        <p className="muted" style={{ fontSize: 14 }}>
-          People with {settings.overdue_cap} or more overdue deliveries that have no confirmed proof. You or the admin can override.
-        </p>
-        {(blocked ?? []).length === 0 && <p className="muted">Nobody is blocked.</p>}
-        {(blocked ?? []).map((b) => {
-          const m = memberById.get(b.member_id);
-          return (
-            <div key={b.member_id} className="flex flex-wrap items-center justify-between gap-3" style={{ padding: "12px 14px", borderRadius: 8, background: "var(--bg)" }}>
-              <span>
-                <strong>{m?.full_name}</strong> ({m ? roleLabel(m) : ""}) · {plural(b.overdue, "overdue proof")} ({b.refs.join(", ")})
-                {b.override_until && <span className="muted"> · override until {formatDate(londonDay(b.override_until))}</span>}
-              </span>
-              {tp && !b.override_until && <OverrideButton memberId={b.member_id} />}
-            </div>
-          );
-        })}
-      </section>
     </>
   );
 }

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { SEASON_COOKIE, getCurrentSeason } from "@/lib/season";
 import { checkbox, field, type FormState } from "@/lib/form";
@@ -20,20 +20,20 @@ function saved(message = "Saved."): FormState {
 
 export async function saveRules(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
-  const cap = Number(field(formData, "overdue_cap"));
   const risk = Number(field(formData, "at_risk_days"));
   const vat = Number(field(formData, "vat_rate_percent").replace("%", ""));
-  if (!Number.isInteger(cap) || cap < 1) return { error: "Overdue proofs must be a whole number, 1 or more." };
   if (!Number.isInteger(risk) || risk < 0) return { error: "The at-risk window must be a whole number of days." };
   if (!Number.isFinite(vat) || vat < 0 || vat >= 100) return { error: "The VAT rate must be a percentage, like 20." };
   const supabase = await createClient();
-  const { error } = await supabase.from("settings").update({ overdue_cap: cap, at_risk_days: risk, vat_rate_percent: vat }).eq("id", 1);
+  const { error } = await supabase.from("settings").update({ at_risk_days: risk, vat_rate_percent: vat }).eq("id", 1);
   return error ? { error: "Couldn't save the rules." } : saved("Rules saved.");
 }
 
 /** Budgets are optional: a blank box removes the department's budget. */
 export async function saveBudgets(_prev: FormState, formData: FormData): Promise<FormState> {
-  await requireAdmin();
+  // Also used from the dashboard's "Set budgets" (admin, Team Principal, Operations Head).
+  const me = await requireMember();
+  if (!me.can_set_budgets) return { error: "Only the admin, Team Principal or Operations Head can set budgets" };
   const season = await getCurrentSeason();
   const supabase = await createClient();
   const { data: existing } = await supabase.from("budgets").select("id, department_id").eq("season_id", season.id);

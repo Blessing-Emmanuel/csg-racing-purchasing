@@ -4,13 +4,14 @@ import { createClient } from "@/lib/supabase/server";
 import { getSelectedSeason } from "@/lib/season";
 import { getDepartments, getSettings } from "@/lib/settings";
 import { getSeasonRequests } from "@/lib/requests";
-import { remaining, summariseMoney } from "@/lib/money";
-import { formatPence, formatShortDate, londonDay, londonToday } from "@/lib/format";
+import { claimsAsMoney, remaining, summariseMoney } from "@/lib/money";
+import { formatPence, formatShortDate, londonDay, londonToday, penceToInput } from "@/lib/format";
 import { sortByUrgency } from "@/lib/urgency";
 import { InfoTip, Notice, StatCard } from "@/components/ui";
 import { DraftsTable } from "./DraftsTable";
 import { ActiveRequestsTable } from "./ActiveRequestsTable";
 import { AutoSubmit } from "@/components/AutoSubmit";
+import { SetBudgetsButton } from "./admin/AdminForms";
 
 const NOTICES: Record<string, string> = {
   "draft-deleted": "Draft deleted.",
@@ -32,19 +33,25 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
   const [season, departments, settings] = await Promise.all([getSelectedSeason(), getDepartments(), getSettings()]);
   const supabase = await createClient();
   const today = londonToday();
-  const [requests, { data: budgets }, { data: funds }, { data: overdue }, { data: blocked }] = await Promise.all([
+  const [seasonRequests, { data: budgets }, { data: funds }, { data: overdue }, { data: claims }] = await Promise.all([
     getSeasonRequests(season.id),
     supabase.from("budgets").select("department_id, amount_pence").eq("season_id", season.id),
     supabase.from("sponsor_funds").select("amount_pence").eq("season_id", season.id),
     supabase.rpc("overdue_count", { p_member_id: me.id }),
-    supabase.rpc("is_blocked", { p_member_id: me.id }),
+    supabase
+      .from("reimbursement_claims")
+      .select("status, department_id, price_pence, price_includes_vat, receipt_path")
+      .eq("season_id", season.id),
   ]);
+  const requests = seasonRequests;
+  // Money figures count reimbursement claims too (see claimsAsMoney).
+  const moneyRows = [...requests, ...claimsAsMoney(claims ?? [], settings.vat_rate_percent)];
 
   // ---------------------------------------------------------------- money
   const budgetFor = (deptId: string) => budgets?.find((b) => b.department_id === deptId)?.amount_pence ?? null;
   const allBudgets = (budgets ?? []).reduce((s, b) => s + b.amount_pence, 0);
   const sponsorMoney = (funds ?? []).reduce((s, f) => s + f.amount_pence, 0);
-  const money = summariseMoney(requests, {
+  const money = summariseMoney(moneyRows, {
     departmentId: moneyDept || null,
     departmentBudget: moneyDept ? budgetFor(moneyDept) : null,
     allBudgets,
@@ -53,7 +60,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
   const left = remaining(money);
 
   const deptBars = departments.map((d) => {
-    const m = summariseMoney(requests, { departmentId: d.id, departmentBudget: budgetFor(d.id), allBudgets: 0, sponsorMoney: 0 });
+    const m = summariseMoney(moneyRows, { departmentId: d.id, departmentBudget: budgetFor(d.id), allBudgets: 0, sponsorMoney: 0 });
     return { ...d, ...m };
   });
 
@@ -118,26 +125,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
         </div>
       )}
 
-      {blocked ? (
-        <div role="alert" className="banner banner-danger">
-          <p style={{ flex: "1 1 400px" }}>
-            <strong>You can&apos;t submit new requests right now.</strong> {overdueCount} of your deliveries {overdueCount === 1 ? "is" : "are"} overdue for
-            proof. Add a photo and get someone else to confirm it, or ask the Team Principal or the admin for an override. You can still write
-            drafts.
-          </p>
-          {firstOverdue && (
-            <Link className="btn" href={`/requests/${firstOverdue.id}`}>
-              Add proof
-            </Link>
-          )}
-        </div>
-      ) : overdueCount > 0 ? (
+      {overdueCount > 0 ? (
         <div role="status" className="banner banner-warn">
           <p style={{ flex: "1 1 400px" }}>
             <strong>
               {overdueCount} of your deliveries {overdueCount === 1 ? "is" : "are"} overdue for proof.
             </strong>{" "}
-            At {settings.overdue_cap}, you can&apos;t submit new requests until a photo is added and confirmed by someone else.
+            Add a photo and get someone else to confirm it.
           </p>
           {firstOverdue && (
             <Link className="btn" href={`/requests/${firstOverdue.id}`}>
@@ -148,7 +142,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
       ) : null}
 
       {/* ---------------- money */}
-      <section aria-labelledby="money-h" className="flex flex-col gap-3">
+      <section aria-labelledby="money-h" className="flex flex-col gap-3" data-tour="money">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="money-h" className="section-title">
             Money
@@ -160,6 +154,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
                 Budget
               </span>
               <strong style={{ fontSize: 18 }}>{money.budget == null ? "Not set" : formatPence(money.budget)}</strong>
+              {me.can_set_budgets && !season.readOnly && (
+                <SetBudgetsButton
+                  rows={departments.map((d) => ({ id: d.id, name: d.name, budget: penceToInput(budgetFor(d.id)) }))}
+                />
+              )}
               <InfoTip label="About the budget">
                 {/* The team total includes sponsor money; a single department's budget doesn't. */}
                 {moneyDept ? "Total money for the season" : "Total money for the season, including sponsor store credit and cash"}

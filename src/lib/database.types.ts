@@ -51,6 +51,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"claim_bank_details": {
+                  Row: {
+                    "account_name": string,"account_number": string,"bank_name": string,"claim_id": string,"sort_code": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_name": string,"account_number": string,"bank_name": string,"claim_id": string,"sort_code": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "account_name"?: string,"account_number"?: string,"bank_name"?: string,"claim_id"?: string,"sort_code"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "claim_bank_details_claim_id_fkey"
+      columns: ["claim_id"]
+isOneToOne: true
+      referencedRelation: "reimbursement_claims"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"comments": {
                   Row: {
                     "author_id": string,"body": string,"created_at": string,"id": string,"request_id": string
@@ -201,32 +221,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"proof_overrides": {
-                  Row: {
-                    "created_at": string,"expires_at": string,"granted_by": string,"id": string,"member_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"expires_at": string,"granted_by": string,"id"?: string,"member_id": string
-                  }
-                  Update: {
-                    "created_at"?: string,"expires_at"?: string,"granted_by"?: string,"id"?: string,"member_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "proof_overrides_granted_by_fkey"
-      columns: ["granted_by"]
-isOneToOne: false
-      referencedRelation: "members"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "proof_overrides_member_id_fkey"
-      columns: ["member_id"]
-isOneToOne: false
-      referencedRelation: "members"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"reimbursement_claims": {
                   Row: {
                     "already_bought": boolean,"bought_on": string | null,"changes_requested_stage": Database["public"]['Enums']["review_stage"] | null,"claimant_id": string,"created_at": string,"department_id": string | null,"id": string,"item": string,"notes": string,"paid_by": string | null,"paid_on": string | null,"price_includes_vat": boolean,"price_pence": number | null,"reason": string,"receipt_name": string | null,"receipt_path": string | null,"ref": string | null,"season_id": string,"status": Database["public"]['Enums']["claim_status"],"submitted_at": string | null,"updated_at": string,"where_bought": string
@@ -357,14 +351,14 @@ isOneToOne: false
                   ]
                 },"requests": {
                   Row: {
-                    "budget_amount_pence": number,"carried_over_from": string | null,"changes_requested_stage": Database["public"]['Enums']["review_stage"] | null,"changes_snapshot": string | null,"closed_at": string | null,"created_at": string,"currency": string,"department_id": string | null,"exchange_rate": number,"expected_arrival": string | null,"id": string,"lead_time_days": number | null,"needed_by": string | null,"no_vat": boolean,"notes": string,"order_reference": string | null,"ordered_at": string | null,"ordered_by": string | null,"overdue_reminded_at": string | null,"prices_include_vat": boolean,"purpose": string,"rate_date": string | null,"ref": string | null,"refund_pence": number | null,"requester_id": string,"season_id": string,"shipping_included": boolean,"shipping_original": number | null,"shipping_pence": number,"sponsor_amount_pence": number,"sponsor_full_value_pence": number | null,"sponsorship": Database["public"]['Enums']["sponsorship_type"],"status": Database["public"]['Enums']["request_status"],"status_before_return": Database["public"]['Enums']["request_status"] | null,"submitted_at": string | null,"subtotal_pence": number,"supplier_id": string | null,"title": string,"total_pence": number,"updated_at": string,"urgent": boolean,"vat_pence": number,"vat_rate_percent": number
+                    "budget_amount_pence": number,"carried_over_from": string | null,"changes_requested_stage": Database["public"]['Enums']["review_stage"] | null,"changes_snapshot": string | null,"closed_at": string | null,"created_at": string,"currency": string,"department_id": string | null,"exchange_rate": number,"expected_arrival": string | null,"id": string,"lead_time_days": number | null,"needed_by": string | null,"no_vat": boolean,"notes": string,"order_reference": string | null,"ordered_at": string | null,"ordered_by": string | null,"overdue_reminded_at": string | null,"prices_include_vat": boolean,"purpose": string,"rate_date": string | null,"ref": string | null,"refund_pence": number | null,"requester_id": string,"season_id": string,"shipping_included": boolean,"shipping_original": number | null,"shipping_pence": number,"ships_from": string,"sponsor_amount_pence": number,"sponsor_full_value_pence": number | null,"sponsorship": Database["public"]['Enums']["sponsorship_type"],"status": Database["public"]['Enums']["request_status"],"status_before_return": Database["public"]['Enums']["request_status"] | null,"submitted_at": string | null,"subtotal_pence": number,"supplier_id": string | null,"title": string,"total_pence": number,"updated_at": string,"urgent": boolean,"vat_pence": number,"vat_rate_percent": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "budget_amount_pence"?: number,"carried_over_from"?: string | null,"changes_requested_stage"?: Database["public"]['Enums']["review_stage"] | null,"changes_snapshot"?: string | null,"closed_at"?: string | null,"created_at"?: string,"currency"?: string,"department_id"?: string | null,"exchange_rate"?: number,"expected_arrival"?: string | null,"id"?: string,"lead_time_days"?: number | null,"needed_by"?: string | null,"no_vat"?: boolean,"notes"?: string,"order_reference"?: string | null,"ordered_at"?: string | null,"ordered_by"?: string | null,"overdue_reminded_at"?: string | null,"prices_include_vat"?: boolean,"purpose"?: string,"rate_date"?: string | null,"ref"?: string | null,"refund_pence"?: number | null,"requester_id"?: string,"season_id": string,"shipping_included"?: boolean,"shipping_original"?: number | null,"shipping_pence"?: number,"sponsor_amount_pence"?: number,"sponsor_full_value_pence"?: number | null,"sponsorship"?: Database["public"]['Enums']["sponsorship_type"],"status"?: Database["public"]['Enums']["request_status"],"status_before_return"?: Database["public"]['Enums']["request_status"] | null,"submitted_at"?: string | null,"subtotal_pence"?: number,"supplier_id"?: string | null,"title"?: string,"total_pence"?: number,"updated_at"?: string,"urgent"?: boolean,"vat_pence"?: number,"vat_rate_percent"?: number
+                    "budget_amount_pence"?: number,"carried_over_from"?: string | null,"changes_requested_stage"?: Database["public"]['Enums']["review_stage"] | null,"changes_snapshot"?: string | null,"closed_at"?: string | null,"created_at"?: string,"currency"?: string,"department_id"?: string | null,"exchange_rate"?: number,"expected_arrival"?: string | null,"id"?: string,"lead_time_days"?: number | null,"needed_by"?: string | null,"no_vat"?: boolean,"notes"?: string,"order_reference"?: string | null,"ordered_at"?: string | null,"ordered_by"?: string | null,"overdue_reminded_at"?: string | null,"prices_include_vat"?: boolean,"purpose"?: string,"rate_date"?: string | null,"ref"?: string | null,"refund_pence"?: number | null,"requester_id"?: string,"season_id": string,"shipping_included"?: boolean,"shipping_original"?: number | null,"shipping_pence"?: number,"ships_from"?: string,"sponsor_amount_pence"?: number,"sponsor_full_value_pence"?: number | null,"sponsorship"?: Database["public"]['Enums']["sponsorship_type"],"status"?: Database["public"]['Enums']["request_status"],"status_before_return"?: Database["public"]['Enums']["request_status"] | null,"submitted_at"?: string | null,"subtotal_pence"?: number,"supplier_id"?: string | null,"title"?: string,"total_pence"?: number,"updated_at"?: string,"urgent"?: boolean,"vat_pence"?: number,"vat_rate_percent"?: number
                   }
                   Update: {
-                    "budget_amount_pence"?: number,"carried_over_from"?: string | null,"changes_requested_stage"?: Database["public"]['Enums']["review_stage"] | null,"changes_snapshot"?: string | null,"closed_at"?: string | null,"created_at"?: string,"currency"?: string,"department_id"?: string | null,"exchange_rate"?: number,"expected_arrival"?: string | null,"id"?: string,"lead_time_days"?: number | null,"needed_by"?: string | null,"no_vat"?: boolean,"notes"?: string,"order_reference"?: string | null,"ordered_at"?: string | null,"ordered_by"?: string | null,"overdue_reminded_at"?: string | null,"prices_include_vat"?: boolean,"purpose"?: string,"rate_date"?: string | null,"ref"?: string | null,"refund_pence"?: number | null,"requester_id"?: string,"season_id"?: string,"shipping_included"?: boolean,"shipping_original"?: number | null,"shipping_pence"?: number,"sponsor_amount_pence"?: number,"sponsor_full_value_pence"?: number | null,"sponsorship"?: Database["public"]['Enums']["sponsorship_type"],"status"?: Database["public"]['Enums']["request_status"],"status_before_return"?: Database["public"]['Enums']["request_status"] | null,"submitted_at"?: string | null,"subtotal_pence"?: number,"supplier_id"?: string | null,"title"?: string,"total_pence"?: number,"updated_at"?: string,"urgent"?: boolean,"vat_pence"?: number,"vat_rate_percent"?: number
+                    "budget_amount_pence"?: number,"carried_over_from"?: string | null,"changes_requested_stage"?: Database["public"]['Enums']["review_stage"] | null,"changes_snapshot"?: string | null,"closed_at"?: string | null,"created_at"?: string,"currency"?: string,"department_id"?: string | null,"exchange_rate"?: number,"expected_arrival"?: string | null,"id"?: string,"lead_time_days"?: number | null,"needed_by"?: string | null,"no_vat"?: boolean,"notes"?: string,"order_reference"?: string | null,"ordered_at"?: string | null,"ordered_by"?: string | null,"overdue_reminded_at"?: string | null,"prices_include_vat"?: boolean,"purpose"?: string,"rate_date"?: string | null,"ref"?: string | null,"refund_pence"?: number | null,"requester_id"?: string,"season_id"?: string,"shipping_included"?: boolean,"shipping_original"?: number | null,"shipping_pence"?: number,"ships_from"?: string,"sponsor_amount_pence"?: number,"sponsor_full_value_pence"?: number | null,"sponsorship"?: Database["public"]['Enums']["sponsorship_type"],"status"?: Database["public"]['Enums']["request_status"],"status_before_return"?: Database["public"]['Enums']["request_status"] | null,"submitted_at"?: string | null,"subtotal_pence"?: number,"supplier_id"?: string | null,"title"?: string,"total_pence"?: number,"updated_at"?: string,"urgent"?: boolean,"vat_pence"?: number,"vat_rate_percent"?: number
                   }
                   Relationships: [
                     {
@@ -491,14 +485,14 @@ isOneToOne: false
                   ]
                 },"settings": {
                   Row: {
-                    "at_risk_days": number,"id": number,"overdue_cap": number,"updated_at": string,"vat_rate_percent": number
+                    "at_risk_days": number,"id": number,"updated_at": string,"vat_rate_percent": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "at_risk_days"?: number,"id"?: number,"overdue_cap"?: number,"updated_at"?: string,"vat_rate_percent"?: number
+                    "at_risk_days"?: number,"id"?: number,"updated_at"?: string,"vat_rate_percent"?: number
                   }
                   Update: {
-                    "at_risk_days"?: number,"id"?: number,"overdue_cap"?: number,"updated_at"?: string,"vat_rate_percent"?: number
+                    "at_risk_days"?: number,"id"?: number,"updated_at"?: string,"vat_rate_percent"?: number
                   }
                   Relationships: [
                     
@@ -666,7 +660,7 @@ isOneToOne: false
           Views: {
             "requests_view": {
                   Row: {
-                    "budget_amount_pence": number,"carried_over_from": string | null,"changes_requested_stage": Database["public"]['Enums']["review_stage"] | null,"changes_snapshot": string | null,"closed_at": string | null,"created_at": string,"currency": string,"department_id": string | null,"department_name": string | null,"display_status": string | null,"exchange_rate": number,"expected_arrival": string | null,"id": string,"lead_time_days": number | null,"needed_by": string | null,"no_vat": boolean,"notes": string,"order_by": string | null,"order_reference": string | null,"ordered_at": string | null,"ordered_by": string | null,"overdue_reminded_at": string | null,"prices_include_vat": boolean,"purpose": string,"rate_date": string | null,"ref": string | null,"refund_pence": number | null,"requester_department_name": string | null,"requester_id": string,"requester_name": string | null,"requester_role": Database["public"]['Enums']["member_role"],"season_id": string,"shipping_included": boolean,"shipping_original": number | null,"shipping_pence": number,"sponsor_amount_pence": number,"sponsor_full_value_pence": number | null,"sponsorship": Database["public"]['Enums']["sponsorship_type"],"status": Database["public"]['Enums']["request_status"],"status_before_return": Database["public"]['Enums']["request_status"] | null,"submitted_at": string | null,"subtotal_pence": number,"supplier_id": string | null,"supplier_name": string | null,"title": string,"total_pence": number,"updated_at": string,"urgent": boolean,"vat_pence": number,"vat_rate_percent": number
+                    "budget_amount_pence": number,"carried_over_from": string | null,"changes_requested_stage": Database["public"]['Enums']["review_stage"] | null,"changes_snapshot": string | null,"closed_at": string | null,"created_at": string,"currency": string,"department_id": string | null,"department_name": string | null,"display_status": string | null,"exchange_rate": number,"expected_arrival": string | null,"id": string,"lead_time_days": number | null,"needed_by": string | null,"no_vat": boolean,"notes": string,"order_by": string | null,"order_reference": string | null,"ordered_at": string | null,"ordered_by": string | null,"overdue_reminded_at": string | null,"prices_include_vat": boolean,"purpose": string,"rate_date": string | null,"ref": string | null,"refund_pence": number | null,"requester_department_name": string | null,"requester_id": string,"requester_name": string | null,"requester_role": Database["public"]['Enums']["member_role"],"season_id": string,"shipping_included": boolean,"shipping_original": number | null,"shipping_pence": number,"ships_from": string,"sponsor_amount_pence": number,"sponsor_full_value_pence": number | null,"sponsorship": Database["public"]['Enums']["sponsorship_type"],"status": Database["public"]['Enums']["request_status"],"status_before_return": Database["public"]['Enums']["request_status"] | null,"submitted_at": string | null,"subtotal_pence": number,"supplier_id": string | null,"supplier_name": string | null,"title": string,"total_pence": number,"updated_at": string,"urgent": boolean,"vat_pence": number,"vat_rate_percent": number
                   }
                   ComputedFields: never
                   Relationships: [
@@ -729,13 +723,11 @@ isOneToOne: false
 "admin_update_member":
 { Args: { "p_department_id": string,"p_is_finance": boolean,"p_member_id": string,"p_role": Database["public"]['Enums']["member_role"] }; Returns: undefined
                            },
-"blocked_members":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "member_id": string,"overdue": number,"override_until": string,"refs": (string)[]
-            }[]
-                           },
 "can_edit_request":
 { Args: { "p_request_id": string }; Returns: boolean
+                           },
+"can_set_budgets":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "cancel_request":
 { Args: { "p_add_back"?: boolean,"p_request_id": string }; Returns: number
@@ -770,9 +762,6 @@ isOneToOne: false
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
-"is_blocked":
-{ Args: { "p_member_id": string }; Returns: boolean
-                           },
 "is_current_season":
 { Args: { "p_season_id": string }; Returns: boolean
                            },
@@ -806,9 +795,6 @@ isOneToOne: false
 "overdue_count":
 { Args: { "p_member_id": string }; Returns: number
                            },
-"override_proof_block":
-{ Args: { "p_member_id": string }; Returns: string
-                           },
 "prepare_switch_to_backup_email":
 { Args: { "p_member_id": string }; Returns: {
               "auth_user_id": string,"backup_email": string
@@ -822,6 +808,9 @@ isOneToOne: false
                            },
 "review_request":
 { Args: { "p_comment"?: string,"p_decision": Database["public"]['Enums']["review_decision"],"p_request_id": string }; Returns: Database["public"]['Enums']["request_status"]
+                           },
+"set_claim_bank_details":
+{ Args: { "p_account_name": string,"p_account_number": string,"p_bank_name": string,"p_claim_id": string,"p_sort_code": string }; Returns: undefined
                            },
 "set_exchange_rate":
 { Args: { "p_rate": number,"p_rate_date": string,"p_request_id": string }; Returns: undefined

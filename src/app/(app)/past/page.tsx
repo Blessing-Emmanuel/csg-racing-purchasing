@@ -177,7 +177,7 @@ export default async function PastRequestsPage({ searchParams }: PageProps<"/pas
         <AutoSubmit />
       </form>
 
-      <div className="card tblwrap">
+      <div className="card tblwrap" data-tour="past-list">
         <table className="tbl">
           <thead>
             <tr>

@@ -229,14 +229,24 @@ describe("to-buy list", () => {
 });
 
 describe("admin-only tables", () => {
-  it("only the admin edits settings, budgets and departments", async () => {
+  it("only the admin edits settings and departments", async () => {
     await db.as(U.tp);
-    expect(await db.count("update public.settings set overdue_cap = 9")).toBe(0);
-    expect(await db.count("update public.budgets set amount_pence = 1")).toBe(0);
+    expect(await db.count("update public.settings set at_risk_days = 9")).toBe(0);
     expect(await db.fails("insert into public.departments (name) values ('Aero')")).toMatch(/row-level security/);
     await db.as(U.admin);
-    expect(await db.count("update public.settings set overdue_cap = 4")).toBe(1);
+    expect(await db.count("update public.settings set at_risk_days = 4")).toBe(1);
     expect(await db.count("insert into public.departments (name) values ('Aero')")).toBe(1);
+  });
+
+  it("the admin, Team Principal and Operations Head can set budgets; others can't", async () => {
+    for (const who of [U.admin, U.tp, U.ops]) {
+      await db.as(who);
+      expect(await db.count("update public.budgets set amount_pence = amount_pence where season_id = $1", [SEASON])).toBeGreaterThan(0);
+    }
+    for (const who of [U.pt, U.sup]) {
+      await db.as(who);
+      expect(await db.count("update public.budgets set amount_pence = amount_pence where season_id = $1", [SEASON])).toBe(0);
+    }
   });
 
   it("only the admin marks suppliers as sponsors", async () => {

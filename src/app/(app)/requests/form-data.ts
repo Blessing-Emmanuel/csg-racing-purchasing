@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentSeason } from "@/lib/season";
 import { getDepartments, getSettings } from "@/lib/settings";
-import { remaining, summariseMoney } from "@/lib/money";
+import { claimsAsMoney, remaining, summariseMoney } from "@/lib/money";
 import { londonToday, penceToInput } from "@/lib/format";
 import type { CurrentMember } from "@/lib/auth";
 import type { DraftForm, FormContext } from "./draft";
@@ -17,7 +17,7 @@ export async function loadFormContext(me: CurrentMember, requestId: string | nul
   const supabase = await createClient();
   const [season, departments, settings] = await Promise.all([getCurrentSeason(), getDepartments(), getSettings()]);
 
-  const [{ data: suppliers }, { data: seasonRequests }, { data: budgets }, { data: funds }] = await Promise.all([
+  const [{ data: suppliers }, { data: seasonRequests }, { data: budgets }, { data: funds }, { data: claims }] = await Promise.all([
     supabase.from("suppliers").select("id, name, is_sponsor, default_sponsorship, default_discount_percent").order("name"),
     supabase
       .from("requests")
@@ -25,6 +25,10 @@ export async function loadFormContext(me: CurrentMember, requestId: string | nul
       .eq("season_id", season.id),
     supabase.from("budgets").select("department_id, amount_pence").eq("season_id", season.id),
     supabase.from("sponsor_funds").select("amount_pence").eq("season_id", season.id),
+    supabase
+      .from("reimbursement_claims")
+      .select("status, department_id, price_pence, price_includes_vat, receipt_path")
+      .eq("season_id", season.id),
   ]);
 
   // What each sponsor has left, not counting this request.
@@ -43,7 +47,11 @@ export async function loadFormContext(me: CurrentMember, requestId: string | nul
   );
 
   // Each department's remaining budget now, not counting this request.
-  const others = (seasonRequests ?? []).filter((r) => r.id !== requestId);
+  // Reimbursement claims count too, the same as on the dashboard.
+  const others = [
+    ...(seasonRequests ?? []).filter((r) => r.id !== requestId),
+    ...claimsAsMoney(claims ?? [], settings.vat_rate_percent),
+  ];
   const deptRemaining: Record<string, number | null> = {};
   for (const d of departments) {
     const budget = budgets?.find((b) => b.department_id === d.id)?.amount_pence ?? null;
@@ -97,6 +105,7 @@ export async function loadDraft(requestId: string): Promise<(DraftForm & { reque
     title: r.title,
     department_id: r.department_id ?? "",
     supplier_name: r.supplier?.name ?? "",
+    ships_from: r.ships_from || (r.items ?? []).find((i) => i.shipped_from)?.shipped_from || "",
     prices_include_vat: r.prices_include_vat,
     no_vat: r.no_vat,
     shipping_included: r.shipping_included,

@@ -1,72 +1,140 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
-/** Fired by "Take the tour again" in Settings to open the walkthrough. */
+/** Fired to open the walkthrough (the sidebar's Take the tour button uses AppShell directly). */
 export const OPEN_TOUR_EVENT = "open-tour";
 
 /**
- * The 8 walkthrough steps (spec §16). `highlight` is the sidebar link to
- * light up ("tour" is the Take the tour button).
+ * The walkthrough steps, in the same order as the sidebar. `highlight` is the
+ * sidebar link to light up ("tour" is the Take the tour button). Keep each
+ * step to a sentence or two.
  */
-export const TOUR_STEPS: { highlight: string | null; title: string; body: string }[] = [
+export const TOUR_STEPS: {
+  highlight: string | null;
+  /** The page the tour goes to for this step. */
+  path: string;
+  /** The section to light up on that page: its data-tour attribute. */
+  target?: string;
+  title: string;
+  body: string;
+}[] = [
   {
     highlight: null,
+    path: "/",
     title: "Welcome to CSG Racing Purchasing",
-    body: "This is where department heads ask for things to be bought and track them until they arrive. The tour takes about a minute.",
+    body: "This is where the team asks for things to be bought and follows them until they arrive. The tour takes about a minute.",
   },
   {
-    highlight: "/to-buy",
-    title: "Jot it down on the to-buy wishlist",
-    body: "Add anything you'll need with just a name and department. It's shared, so everyone can see it. Turn items into a request when you're ready.",
+    highlight: "/",
+    path: "/",
+    target: "money",
+    title: "Your dashboard",
+    body: "See the team's budget, current balance and what's been spent and approved. The admin, Team Principal or Operations Head can set department budgets with Set budgets. Hover over any ⓘ to see what a figure means. Requests waiting for approval and your drafts are listed underneath.",
   },
   {
     highlight: "/requests/new",
+    path: "/requests/new",
+    target: "request-details",
     title: "Make a request",
-    body: "Add the items, prices and dates. Drafts save on their own. Once everything required is filled in, submit it.",
+    body: "Add each item with its part number, price and quantity, and where it ships from. If the price isn't in GBP, pick the currency and it's converted at today's rate. Drafts are only visible to you and save on their own.",
   },
   {
-    highlight: "/",
+    highlight: "/active",
+    path: "/active",
+    target: "active-list",
     title: "Two approvals",
-    body: "Every request needs Team Principal Approval, then Supervisor Approval. If either asks for changes, fix it and it goes back to them. The supervisor then places the order.",
+    body: "Every request needs Team Principal Approval, then Supervisor Approval. If changes are asked for, fix them and resubmit. Follow everything that's in progress under Active requests.",
   },
   {
-    highlight: "/",
+    highlight: "/active",
+    path: "/active",
+    target: "active-list",
     title: "Prove it arrived",
-    body: "When something arrives, upload a photo of it. Someone else confirms the photo. With 3 overdue proofs you can't submit new requests.",
+    body: "Once it's ordered and arrives, upload a photo of it and someone else confirms it. You'll get a reminder if it's overdue.",
+  },
+  {
+    highlight: "/to-buy",
+    path: "/to-buy",
+    target: "to-buy-add",
+    title: "The to-buy wishlist",
+    body: "Note down anything you'll need with just a name and department. It's shared with everyone, and you can turn items into a request when you're ready.",
   },
   {
     highlight: "/calendar",
+    path: "/calendar",
+    target: "calendar",
     title: "Order on time",
-    body: "Requests are sorted by urgency, and the calendar shows order-by dates and expected arrivals, so long lead times aren't missed.",
+    body: "The calendar shows when to order by, when things are needed and when they're expected, so long lead times aren't missed.",
   },
   {
     highlight: "/reimbursements",
+    path: "/reimbursements",
+    target: "claim-form",
     title: "Paid for something yourself?",
-    body: "Claim it back under Reimbursements. Claims go through the same two approvals, then the supervisor pays you back.",
+    body: "Claim it back under Reimbursements with proof of payment showing your full name and the last 4 digits of your card number. Claims go through the same two approvals.",
+  },
+  {
+    highlight: "/sponsorship",
+    path: "/sponsorship",
+    target: "sponsorship-actions",
+    title: "Sponsorship",
+    body: "Log free items, discounts, store credit and cash from sponsors. Store credit and cash are added to the team budget.",
+  },
+  {
+    highlight: "/past",
+    path: "/past",
+    target: "past-list",
+    title: "Past requests",
+    body: "Finished requests are kept here. Copy one back to the wishlist to buy the same things again.",
   },
   {
     highlight: "tour",
+    path: "/settings",
+    target: "profile",
     title: "That's it",
-    body: "You can replay this tour any time from Take the tour, and change your name, email, password or theme in Settings.",
+    body: "Change your display name, photo, email, password or theme in Settings, and replay this tour any time from Take the tour. The ☰ button hides the sidebar when you need more room.",
   },
 ];
 
 /** The dimmed overlay and step card. The highlighted sidebar item sits above the dim. */
-export function Tour({ step, onStep, onClose, overdueCap }: { step: number; onStep: (n: number) => void; onClose: () => void; overdueCap: number }) {
+export function Tour({ step, onStep, onClose }: { step: number; onStep: (n: number) => void; onClose: () => void }) {
+  const pathname = usePathname();
   const card = useRef<HTMLDivElement>(null);
   const s = TOUR_STEPS[step];
   const last = step === TOUR_STEPS.length - 1;
-  const body = s.body.replace("With 3 overdue", `With ${overdueCap} overdue`);
+  const body = s.body;
 
   // Move focus into the card, close on Escape, and scroll the highlighted item into view (phones).
   useEffect(() => {
     card.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
-    document.querySelector(".nav .hl")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    document.querySelector(".app-nav .hl")?.scrollIntoView({ block: "center", behavior: "smooth" });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [step, onClose]);
+
+  // Light up this step's section of the page (above the dim) and scroll to it.
+  // AppShell has already sent us to the step's page; the section may take a
+  // moment to appear, so keep looking for up to two seconds.
+  useEffect(() => {
+    if (!s.target) return;
+    let found: HTMLElement | null = null;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      found = document.querySelector<HTMLElement>(`[data-tour="${s.target}"]`);
+      if (found || ++tries > 20) {
+        window.clearInterval(timer);
+        found?.classList.add("tour-target");
+        found?.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    }, 100);
+    return () => {
+      window.clearInterval(timer);
+      document.querySelectorAll(".tour-target").forEach((el) => el.classList.remove("tour-target"));
+    };
+  }, [s.target, pathname]);
 
   return (
     <>
@@ -80,9 +148,9 @@ export function Tour({ step, onStep, onClose, overdueCap }: { step: number; onSt
         style={{
           position: "fixed",
           zIndex: 52,
-          top: "max(16px, 15vh)",
-          left: "50%",
-          transform: "translateX(-50%)",
+          // Bottom right, so it covers as little of the highlighted section as possible.
+          bottom: 24,
+          right: 24,
           width: 440,
           maxWidth: "calc(100% - 32px)",
           boxSizing: "border-box",

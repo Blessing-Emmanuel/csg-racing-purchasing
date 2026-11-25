@@ -34,7 +34,7 @@ export function ClaimForm({ departments, initial, status }: { departments: { id:
     if (!file) return;
     startTransition(async () => {
       const path = await uploadReceipt(file);
-      if (!path) return setState({ error: "Couldn't upload the receipt. Use a PDF or a photo under 10 MB." });
+      if (!path) return setState({ error: "Couldn't upload the proof of payment. Use a PDF or a photo under 10 MB." });
       setForm((f) => ({ ...f, receipt_path: path, receipt_name: file.name }));
       setState(undefined);
     });
@@ -42,7 +42,7 @@ export function ClaimForm({ departments, initial, status }: { departments: { id:
 
   const editing = !!form.id;
   return (
-    <form className="card flex flex-col gap-4" aria-labelledby="new-h" style={{ padding: 20 }} onSubmit={(e) => e.preventDefault()}>
+    <form className="card flex flex-col gap-4" aria-labelledby="new-h" style={{ padding: 20 }} data-tour="claim-form" onSubmit={(e) => e.preventDefault()}>
       <h2 id="new-h" className="section-title">
         {status === "changes_requested" ? "Fix and resubmit your claim" : editing ? "Your draft claim" : "New claim"}
       </h2>
@@ -62,7 +62,7 @@ export function ClaimForm({ departments, initial, status }: { departments: { id:
         </div>
         {!form.already_bought && (
           <p className="muted" style={{ fontSize: 14 }}>
-            Get approval before you spend. Add the receipt once you&apos;ve bought it, and the claim moves on to payment.
+            Get approval before you spend.
           </p>
         )}
       </div>
@@ -119,6 +119,40 @@ export function ClaimForm({ departments, initial, status }: { departments: { id:
           </label>
           <textarea id="c-why" className="inp" value={form.reason} onChange={(e) => set("reason", e.target.value)} />
         </div>
+        <fieldset className="span2 flex flex-col gap-3">
+          <legend className="lbl">
+            Bank details to pay you back <span className="req">*</span>
+          </legend>
+          <p className="hint" style={{ marginTop: 0 }}>
+            Must be the account for the card you paid with. Only you and the Supervisor can see these
+          </p>
+          <div className="grid-form" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+            <div>
+              <label className="lbl" htmlFor="c-an">
+                Name on the account
+              </label>
+              <input id="c-an" className="inp" autoComplete="off" value={form.account_name} onChange={(e) => set("account_name", e.target.value)} />
+            </div>
+            <div>
+              <label className="lbl" htmlFor="c-bank">
+                Bank
+              </label>
+              <input id="c-bank" className="inp" autoComplete="off" value={form.bank_name} onChange={(e) => set("bank_name", e.target.value)} />
+            </div>
+            <div>
+              <label className="lbl" htmlFor="c-sc">
+                Sort code
+              </label>
+              <input id="c-sc" className="inp" inputMode="numeric" autoComplete="off" placeholder="12-34-56" value={form.sort_code} onChange={(e) => set("sort_code", e.target.value)} />
+            </div>
+            <div>
+              <label className="lbl" htmlFor="c-acc">
+                Account number
+              </label>
+              <input id="c-acc" className="inp" inputMode="numeric" autoComplete="off" placeholder="8 digits" value={form.account_number} onChange={(e) => set("account_number", e.target.value)} />
+            </div>
+          </div>
+        </fieldset>
         <div className="span2">
           <label className="lbl" htmlFor="c-notes">
             Extra notes <span className="opt">(optional)</span>
@@ -129,15 +163,16 @@ export function ClaimForm({ departments, initial, status }: { departments: { id:
 
       <div>
         <span className="lbl">
-          Receipt {form.already_bought ? <span className="req">*</span> : <span className="opt">(add it once you&apos;ve bought it)</span>}
+          Proof of payment {form.already_bought && <span className="req">*</span>}{" "}
+          <span className="opt">(showing your full name and the last 4 digits of your card number)</span>
         </span>
         <div className="drop" style={{ flexDirection: "row", flexWrap: "wrap", textAlign: "left", padding: 16 }}>
           <label className="btn">
-            {busy ? "Working…" : form.receipt_name ? "Replace receipt" : "Upload receipt"}
+            {busy ? "Working…" : form.receipt_name ? "Replace proof of payment" : "Upload proof of payment"}
             <input type="file" accept={RECEIPT_TYPES} className="sr-only-label" disabled={busy} onChange={(e) => onReceipt(e.target.files?.[0])} />
           </label>
           <span className="muted" style={{ fontSize: 14 }}>
-            {form.receipt_name ?? "Photo or PDF of the receipt or order confirmation"}
+            {form.receipt_name ?? (form.already_bought ? "Photo or PDF, e.g. a receipt or bank statement" : "Add it once you've bought it")}
           </span>
         </div>
       </div>

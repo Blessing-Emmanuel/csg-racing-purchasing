@@ -45,12 +45,7 @@ export function ClaimPay({ claimId }: { claimId: string }) {
     <form action={action} className="flex flex-wrap items-end gap-2">
       <FormMessage state={state} />
       <input type="hidden" name="claim_id" value={claimId} />
-      <div>
-        <label className="lbl" htmlFor="paid-on">
-          Date paid
-        </label>
-        <input id="paid-on" name="paid_on" type="date" className="inp" defaultValue={londonToday()} required />
-      </div>
+      {/* The paid date is today's date, filled in on the server. */}
       <SubmitButton>Mark paid</SubmitButton>
     </form>
   );
@@ -72,7 +67,7 @@ export function ClaimReceipt({ claimId, plannedDate }: { claimId: string; planne
           <input id="rc-date" type="date" className="inp" value={boughtOn} onChange={(e) => setBoughtOn(e.target.value)} />
         </div>
         <label className="btn btn-primary">
-          {busy ? "Uploading…" : "Add receipt"}
+          {busy ? "Uploading…" : "Add proof of payment"}
           <input
             type="file"
             accept="application/pdf,image/png,image/jpeg,image/webp,image/heic"
@@ -83,7 +78,7 @@ export function ClaimReceipt({ claimId, plannedDate }: { claimId: string; planne
               if (!file) return;
               startTransition(async () => {
                 const path = await uploadReceipt(file);
-                if (!path) return setState({ error: "Couldn't upload the receipt. Use a PDF or a photo under 10 MB." });
+                if (!path) return setState({ error: "Couldn't upload the proof of payment. Use a PDF or a photo under 10 MB." });
                 setState(await addReceipt(claimId, path, file.name, boughtOn));
               });
             }}

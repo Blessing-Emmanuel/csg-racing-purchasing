@@ -8,6 +8,7 @@ import { formatDate, londonToday } from "@/lib/format";
 import { calendarEvents, monthGrid, monthTitle, shiftMonth, type CalendarKind } from "@/lib/calendar";
 import { PageHeader } from "@/components/ui";
 import { AutoSubmit } from "@/components/AutoSubmit";
+import { holidaysInMonth } from "@/lib/holidays";
 
 export const metadata: Metadata = { title: "Calendar" };
 
@@ -32,6 +33,8 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
   const requests = (await getSeasonRequests(season.id)).filter((r) => !dept || r.department_id === dept);
   const events = calendarEvents(requests, today);
   const monthEvents = events.filter((e) => e.date.startsWith(month));
+  // Religious and cultural holidays, shown above a day's requests.
+  const holidays = holidaysInMonth(month);
 
   const link = (changes: Record<string, string>) => {
     const p = new URLSearchParams({ view, month, ...(dept ? { dept } : {}), ...changes });
@@ -92,11 +95,15 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
               {label}
             </span>
           ))}
+          <span className="key">
+            <span className="cev cev-holiday" style={{ width: 14, height: 10, padding: 0 }} />
+            Holidays
+          </span>
         </div>
       </div>
 
       {view === "month" ? (
-        <div className="card cal-card" style={{ overflowX: "auto" }}>
+        <div className="card cal-card" style={{ overflowX: "auto" }} data-tour="calendar">
           <div className="cal" style={{ minWidth: 760 }}>
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
               <div key={d} className="dow">
@@ -111,6 +118,13 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                     <span className="sr-only-label">{formatDate(c.date)}</span>
                     <span aria-hidden="true">{Number(c.date.slice(8))}</span>
                   </span>
+                  {holidays
+                    .filter((h) => h.date === c.date)
+                    .map((h) => (
+                      <span key={h.name} className="cev cev-holiday" title={h.name}>
+                        {h.name}
+                      </span>
+                    ))}
                   {dayEvents.map((e, i) => (
                     <Link key={i} className={`cev cev-${e.kind}`} href={`/requests/${e.requestId}`} title={e.label}>
                       {e.label}
@@ -122,7 +136,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
           </div>
         </div>
       ) : (
-        <div className="card tblwrap">
+        <div className="card tblwrap" data-tour="calendar">
           <table className="tbl">
             <thead>
               <tr>

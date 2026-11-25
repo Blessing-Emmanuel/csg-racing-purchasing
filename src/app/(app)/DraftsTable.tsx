@@ -32,9 +32,6 @@ export function DraftsTable({ drafts, readOnly }: { drafts: Draft[]; readOnly: b
           <button type="button" className="btn btn-danger btn-small" disabled={pending} onClick={remove}>
             Delete
           </button>
-          <span className="muted" style={{ fontSize: 14 }}>
-            Only drafts can be deleted. Submitted requests are cancelled instead.
-          </span>
         </div>
       )}
       <div className="card tblwrap">

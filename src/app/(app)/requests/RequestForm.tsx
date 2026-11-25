@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { addAttachment, deleteDraftAndLeave, fetchRate, removeAttachment, saveDraft } from "./actions";
-import { CURRENCIES, CURRENCY_LABEL, CURRENCY_SYMBOL, formatMoney, isCurrency } from "@/lib/fx";
+import { COUNTRIES, CURRENCIES, CURRENCY_LABEL, CURRENCY_SYMBOL, formatMoney, isCurrency } from "@/lib/fx";
 import { logFullSponsorship, submitRequest } from "./submit-actions";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { calcTotals, sponsorSplit } from "@/lib/money";
@@ -18,6 +18,7 @@ function missingFields(f: DraftForm): string[] {
   if (!f.title.trim()) missing.push("a title");
   if (!f.department_id) missing.push("a department");
   if (!f.supplier_name.trim()) missing.push("a supplier");
+  if (!f.ships_from.trim()) missing.push("the country it ships from");
   if (!f.purpose.trim()) missing.push("what it's for");
   f.items.forEach((it, i) => {
     const n = `item ${i + 1}`;
@@ -78,6 +79,16 @@ export function RequestForm({
       if (fx) setForm((f) => (f.currency === value ? { ...f, exchange_rate: fx.rate, rate_date: fx.date } : f));
       else setRateError("Couldn't get today's exchange rate. Check your connection and pick the currency again.");
     });
+  };
+
+  // Picking where it ships from sets the usual currency for that country, and
+  // VAT: UK orders have VAT, orders from abroad usually don't.
+  const changeCountry = (name: string) => {
+    const country = COUNTRIES.find((c) => c.name === name);
+    set("ships_from", name);
+    if (!country || name === "Other") return;
+    if (country.currency && country.currency !== form.currency) changeCurrency(country.currency);
+    setForm((f) => ({ ...f, ships_from: name, no_vat: name !== "United Kingdom" }));
   };
   const setItem = (key: string, patch: Partial<ItemForm>) =>
     setForm((f) => ({ ...f, items: f.items.map((it) => (it.key === key ? { ...it, ...patch } : it)) }));
@@ -274,7 +285,7 @@ export function RequestForm({
           onSubmit={(e) => e.preventDefault()}
         >
           {/* ---------------- details */}
-          <section className="card sec" aria-labelledby="s1">
+          <section className="card sec" aria-labelledby="s1" data-tour="request-details">
             <h2 id="s1">Request details</h2>
             <div className="grid-form">
               <div className="span2">
@@ -317,7 +328,21 @@ export function RequestForm({
                   Type to pick one used before, or add a new one. Suppliers marked as sponsors fill in the sponsorship section for you.
                 </p>
               </div>
-              <div className="span2">
+              <div>
+                <label className="lbl" htmlFor="from">
+                  Ships from <span className="req">*</span>
+                </label>
+                <select id="from" className="inp" value={form.ships_from} onChange={(e) => changeCountry(e.target.value)}>
+                  <option value="">Pick a country</option>
+                  {COUNTRIES.map((c) => (
+                    <option key={c.name} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="hint">Sets the currency and VAT for you. You can still change them below</p>
+              </div>
+              <div>
                 <label className="lbl" htmlFor="by">
                   Requested by
                 </label>
@@ -461,12 +486,6 @@ export function RequestForm({
                         Link
                       </label>
                       <input id={`${p}l`} className="inp" type="url" placeholder="https://" value={it.link} onChange={(e) => setItem(it.key, { link: e.target.value })} />
-                    </div>
-                    <div>
-                      <label className="lbl" htmlFor={`${p}s`}>
-                        Shipped from
-                      </label>
-                      <input id={`${p}s`} className="inp" value={it.shipped_from} onChange={(e) => setItem(it.key, { shipped_from: e.target.value })} />
                     </div>
                     <div>
                       <label className="lbl" htmlFor={`${p}q`}>

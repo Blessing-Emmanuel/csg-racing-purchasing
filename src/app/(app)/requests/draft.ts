@@ -27,6 +27,8 @@ export type DraftForm = {
   title: string;
   department_id: string;
   supplier_name: string;
+  /** Country it ships from (required to submit). Copied to each item for the CCBOM. */
+  ships_from: string;
   prices_include_vat: boolean;
   /** No UK VAT at all. Set automatically for other currencies. */
   no_vat: boolean;
@@ -89,6 +91,7 @@ export function emptyDraft(departmentId: string | null): DraftForm {
     title: "",
     department_id: departmentId ?? "",
     supplier_name: "",
+    ships_from: "",
     prices_include_vat: false,
     no_vat: false,
     shipping_included: true,

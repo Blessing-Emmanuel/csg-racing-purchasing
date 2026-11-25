@@ -2,14 +2,13 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
-export type AppSettings = { overdue_cap: number; at_risk_days: number; vat_rate_percent: number };
+export type AppSettings = { at_risk_days: number; vat_rate_percent: number };
 
 /** The admin's rules (Admin → Rules). Falls back to the defaults from the spec. */
 export const getSettings = cache(async (): Promise<AppSettings> => {
   const supabase = await createClient();
-  const { data } = await supabase.from("settings").select("overdue_cap, at_risk_days, vat_rate_percent").eq("id", 1).maybeSingle();
+  const { data } = await supabase.from("settings").select("at_risk_days, vat_rate_percent").eq("id", 1).maybeSingle();
   return {
-    overdue_cap: data?.overdue_cap ?? 3,
     at_risk_days: data?.at_risk_days ?? 14,
     vat_rate_percent: Number(data?.vat_rate_percent ?? 20),
   };

@@ -19,6 +19,8 @@ export async function submitRequest(id: string): Promise<FormState> {
   await requireMember();
   const supabase = await createClient();
   if (await missingPartNumber(supabase, id)) return { error: "Every item needs a part number" };
+  const { data: where } = await supabase.from("requests").select("ships_from").eq("id", id).single();
+  if (!where?.ships_from.trim()) return { error: "Add the country it ships from" };
   const rateError = await refreshRate(supabase, id);
   if (rateError) return { error: rateError };
   const { data: before } = await supabase.from("requests").select("status").eq("id", id).single();

@@ -13,7 +13,7 @@ export default async function SettingsPage() {
     <div className="flex w-full flex-col gap-5" style={{ maxWidth: 1000, margin: "0 auto" }}>
       <PageHeader title="Settings" />
 
-      <section className="card sec" aria-labelledby="pf-h">
+      <section className="card sec" aria-labelledby="pf-h" data-tour="profile">
         <h2 id="pf-h" className="section-title">
           Profile
         </h2>

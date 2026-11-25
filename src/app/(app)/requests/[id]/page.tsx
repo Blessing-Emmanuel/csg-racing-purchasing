@@ -177,6 +177,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
   const meta = [
     r.department_name,
     r.supplier_name,
+    r.ships_from ? `Ships from ${r.ships_from}` : null,
     `Requested by ${r.requester_name} (${requesterRole})`,
     r.submitted_at ? `Submitted ${formatDate(londonDay(r.submitted_at))}` : "Not submitted yet",
   ].filter(Boolean);

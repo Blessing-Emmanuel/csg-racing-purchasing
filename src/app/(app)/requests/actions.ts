@@ -63,6 +63,7 @@ export async function saveDraft(form: DraftForm): Promise<SaveResult> {
     title: form.title.trim(),
     department_id: form.department_id || null,
     supplier_id: supplierId,
+    ships_from: form.ships_from.trim(),
     prices_include_vat: form.prices_include_vat,
     no_vat: form.no_vat,
     shipping_included: form.shipping_included,
@@ -109,7 +110,8 @@ export async function saveDraft(form: DraftForm): Promise<SaveResult> {
       part_number: item.part_number.trim(),
       manufacturer: item.manufacturer.trim(),
       link: item.link.trim(),
-      shipped_from: item.shipped_from.trim(),
+      // Every item ships from the request's country.
+      shipped_from: form.ships_from.trim(),
     };
     if (item.id) {
       await supabase.from("request_items").update(row).eq("id", item.id);

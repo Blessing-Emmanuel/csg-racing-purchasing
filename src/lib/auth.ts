@@ -16,6 +16,8 @@ export type CurrentMember = {
   is_admin: boolean;
   is_finance: boolean;
   is_team_principal: boolean;
+  /** The admin, Team Principal and Operations Head (finance) set department budgets. */
+  can_set_budgets: boolean;
   is_supervisor: boolean;
   uni_email: string;
   backup_email: string | null;
@@ -68,6 +70,7 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
     is_admin: m.is_admin,
     is_finance: m.is_finance,
     is_team_principal: m.role === "team_principal",
+    can_set_budgets: m.is_admin || m.is_finance || m.role === "team_principal",
     is_supervisor: m.role === "supervisor",
     uni_email: m.uni_email,
     backup_email: m.backup_email,

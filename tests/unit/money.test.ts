@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcTotals, remaining, sponsorSplit, summariseMoney, type MoneyRequest } from "@/lib/money";
+import { calcTotals, claimsAsMoney, remaining, sponsorSplit, summariseMoney, type MoneyRequest } from "@/lib/money";
 
 describe("calcTotals", () => {
   it("adds VAT on top when prices exclude it (the wireframe example)", () => {
@@ -92,5 +92,35 @@ describe("summariseMoney", () => {
   it("has no remaining figure without a budget", () => {
     const m = summariseMoney(requests, { departmentId: M, departmentBudget: null, allBudgets: 0, sponsorMoney: 0 });
     expect(remaining(m)).toBeNull();
+  });
+});
+
+describe("claimsAsMoney", () => {
+  const claim = (status: string, extra: Partial<{ receipt_path: string | null; price_includes_vat: boolean }> = {}) => ({
+    status,
+    department_id: "d",
+    price_pence: 1000,
+    price_includes_vat: true,
+    receipt_path: "x.pdf",
+    ...extra,
+  });
+
+  it("counts bought or paid claims as spent and 'approved to buy' as approved", () => {
+    const rows = claimsAsMoney(
+      [claim("paid"), claim("approved"), claim("approved", { receipt_path: null }), claim("submitted"), claim("draft"), claim("rejected")],
+      20,
+    );
+    expect(rows.map((r) => r.status)).toEqual(["delivered", "delivered", "approved", "submitted"]);
+  });
+
+  it("adds VAT to prices entered without it", () => {
+    expect(claimsAsMoney([claim("paid", { price_includes_vat: false })], 20)[0].total_pence).toBe(1200);
+  });
+
+  it("never changes the budget, only spent", () => {
+    const m = summariseMoney(claimsAsMoney([claim("paid")], 20), { departmentId: null, departmentBudget: null, allBudgets: 5000, sponsorMoney: 0 });
+    expect(m.budget).toBe(5000);
+    expect(m.spent).toBe(1000);
+    expect(remaining(m)).toBe(4000);
   });
 });

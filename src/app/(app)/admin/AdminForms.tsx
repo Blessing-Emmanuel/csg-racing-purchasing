@@ -176,7 +176,30 @@ export function TransferAdminButton({ candidates }: { candidates: { id: string; 
   );
 }
 
-export function BudgetsForm({ rows }: { rows: { id: string; name: string; head: string; budget: string }[] }) {
+/** "Set budgets" on the dashboard: the budgets form in a dialog. */
+export function SetBudgetsButton({ rows }: { rows: { id: string; name: string; budget: string }[] }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button type="button" className="btn btn-small" onClick={() => dialog.current?.showModal()}>
+        Set budgets
+      </button>
+      <dialog ref={dialog} className="modal" aria-labelledby="sb-h">
+        <div className="flex flex-col gap-4">
+          <h2 id="sb-h" className="section-title">
+            Department budgets
+          </h2>
+          <BudgetsForm rows={rows.map((r) => ({ ...r, head: "" }))} showHead={false} />
+          <button type="button" className="btn self-start" onClick={() => dialog.current?.close()}>
+            Close
+          </button>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+export function BudgetsForm({ rows, showHead = true }: { rows: { id: string; name: string; head: string; budget: string }[]; showHead?: boolean }) {
   const [state, action] = useActionState(saveBudgets, undefined);
   return (
     <form action={action} className="flex flex-col gap-3">
@@ -186,7 +209,7 @@ export function BudgetsForm({ rows }: { rows: { id: string; name: string; head: 
           <thead>
             <tr>
               <th>Department</th>
-              <th>Head</th>
+              {showHead && <th>Head</th>}
               <th style={{ width: 220 }}>Budget (optional)</th>
             </tr>
           </thead>
@@ -194,7 +217,7 @@ export function BudgetsForm({ rows }: { rows: { id: string; name: string; head: 
             {rows.map((d) => (
               <tr key={d.id}>
                 <td style={{ fontWeight: 600 }}>{d.name}</td>
-                <td className={d.head ? undefined : "muted"}>{d.head || "Team Principal or supervisor"}</td>
+                {showHead && <td className={d.head ? undefined : "muted"}>{d.head || "Team Principal or supervisor"}</td>}
                 <td>
                   <label htmlFor={`b-${d.id}`} className="sr-only-label">
                     {d.name} budget
@@ -338,18 +361,11 @@ export function NewSeasonForm({
   );
 }
 
-export function RulesForm({ cap, risk, vat }: { cap: number; risk: number; vat: number }) {
+export function RulesForm({ risk, vat }: { risk: number; vat: number }) {
   const [state, action] = useActionState(saveRules, undefined);
   return (
     <form action={action} className="flex flex-col gap-4">
       <FormMessage state={state} />
-      <div>
-        <label className="lbl" htmlFor="cap">
-          Overdue proofs before someone is blocked
-        </label>
-        <input id="cap" name="overdue_cap" className="inp" inputMode="numeric" defaultValue={cap} style={{ width: 120 }} />
-        <p className="hint">Only counts deliveries past their expected arrival with no confirmed photo. The Team Principal or the admin can override.</p>
-      </div>
       <div>
         <label className="lbl" htmlFor="risk">
           Mark as at risk when the order-by date is within (days)

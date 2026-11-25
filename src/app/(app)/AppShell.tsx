@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Sidebar, type SidebarProps } from "./Sidebar";
 import { OPEN_TOUR_EVENT, Tour, TOUR_STEPS } from "./Tour";
 import { completeTour } from "./settings/actions";
@@ -17,26 +18,28 @@ export function AppShell({
   sidebar,
   readOnlySeason,
   showTourOnStart,
-  overdueCap,
   children,
 }: {
   sidebar: Omit<SidebarProps, "highlight" | "onTakeTour" | "onClose">;
   readOnlySeason: string | null;
   showTourOnStart: boolean;
-  overdueCap: number;
   children: React.ReactNode;
 }) {
   const [tourStep, setTourStep] = useState<number | null>(showTourOnStart ? 0 : null);
   const [tourSaved, setTourSaved] = useState(!showTourOnStart);
 
+  const router = useRouter();
+  const pathname = usePathname();
   const openTour = useCallback(() => setTourStep(0), []);
+  // Finishing or skipping the tour goes back to the dashboard.
   const closeTour = useCallback(() => {
     setTourStep(null);
+    if (pathname !== "/") router.push("/");
     if (!tourSaved) {
       setTourSaved(true);
       void completeTour();
     }
-  }, [tourSaved]);
+  }, [tourSaved, pathname, router]);
 
   useEffect(() => {
     window.addEventListener(OPEN_TOUR_EVENT, openTour);
@@ -44,6 +47,15 @@ export function AppShell({
   }, [openTour]);
 
   const highlight = tourStep === null ? null : TOUR_STEPS[tourStep].highlight;
+
+  // The tour takes you to each step's page.
+  useEffect(() => {
+    if (tourStep === null) return;
+    const path = TOUR_STEPS[tourStep].path;
+    if (pathname !== path) router.push(path);
+    // Only when the step changes, not on every page change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tourStep]);
 
   // The sidebar can be closed to give the page more room. It opens again from
   // the button at the top left, and always shows during the walkthrough.
@@ -129,7 +141,7 @@ export function AppShell({
           <polyline points="5 12 12 5 19 12" />
         </svg>
       </button>
-      {tourStep !== null && <Tour step={tourStep} onStep={setTourStep} onClose={closeTour} overdueCap={overdueCap} />}
+      {tourStep !== null && <Tour step={tourStep} onStep={setTourStep} onClose={closeTour} />}
     </div>
   );
 }

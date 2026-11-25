@@ -115,3 +115,34 @@ describe("claims", () => {
     expect(await db.fails("update public.reimbursement_claims set status = 'paid' where id = $1", [id])).toMatch(/permission denied/);
   });
 });
+
+describe("claim bank details", () => {
+  const set = "select public.set_claim_bank_details($1, 'A Student', 'Test Bank', '12-34-56', '1234 5678')";
+
+  it("only the claimant and the Supervisor can see them", async () => {
+    const id = await draftClaim(U.mech);
+    await db.as(U.mech);
+    await db.q(set, [id]);
+    const read = "select sort_code, account_number from public.claim_bank_details where claim_id = $1";
+    await db.as(U.mech);
+    expect(await db.q(read, [id])).toEqual([{ sort_code: "123456", account_number: "12345678" }]);
+    await db.as(U.sup);
+    expect((await db.q(read, [id])).length).toBe(1);
+    for (const other of [U.tp, U.admin, U.pt]) {
+      await db.as(other);
+      expect((await db.q(read, [id])).length).toBe(0);
+    }
+  });
+
+  it("only the claimant can set them, with valid numbers, and the audit log never has them", async () => {
+    const id = await draftClaim(U.mech);
+    await db.as(U.pt);
+    expect(await db.fails(set, [id])).toMatch(/Only the person making the claim/);
+    await db.as(U.mech);
+    expect(await db.fails("select public.set_claim_bank_details($1, 'A', 'B', '123', '12345678')", [id])).toMatch(/6 digits/);
+    await db.q(set, [id]);
+    await db.asSystem();
+    const { n } = await db.one<{ n: number }>("select count(*) as n from public.audit_log where (coalesce(new_value, '') || coalesce(old_value, '')) like '%12345678%'");
+    expect(Number(n)).toBe(0);
+  });
+});

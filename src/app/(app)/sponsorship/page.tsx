@@ -88,7 +88,7 @@ export default async function SponsorshipPage({ searchParams }: PageProps<"/spon
       {/* Under the heading, one row: the logging buttons on the left, and on
           the right the number of sponsors next to "Add new sponsor". */}
       {!season.readOnly && (
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4" data-tour="sponsorship-actions">
           <div className="flex flex-wrap gap-2">
             <LogMoneyButton sponsors={suppliers ?? []} />
             <Link className="btn btn-primary" href="/requests/new?sponsorship=full">
@@ -276,7 +276,7 @@ export default async function SponsorshipPage({ searchParams }: PageProps<"/spon
           </table>
         </div>
         <p className="muted" style={{ fontSize: 14 }}>
-          Discounted items still go through the normal request and approval flow for the part the team pays for.
+          For discounted items, submit a normal request for the discounted price.
         </p>
       </section>
     </>
