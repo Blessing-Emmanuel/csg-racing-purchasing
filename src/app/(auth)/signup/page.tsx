@@ -26,7 +26,7 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
       <SignupForm token={token} uniEmail={invite.member.uni_email} roleLabel={label} />
       <div className="card banner-info flex flex-col gap-1.5" role="status" style={{ padding: "16px 18px" }}>
         <span style={{ fontWeight: 600 }}>Next: confirm your backup email</span>
-        <span style={{ fontSize: 13, lineHeight: 1.45 }}>
+        <span style={{ fontSize: 14, lineHeight: 1.45 }}>
           Until it&apos;s confirmed, the dashboard shows a reminder. Sign in with either email afterwards.
         </span>
       </div>

@@ -9,7 +9,7 @@ export function CopyButton({ kind, id }: { kind: "request" | "sponsored"; id: st
   const [pending, startTransition] = useTransition();
   if (message) {
     return (
-      <span role="status" className="muted" style={{ fontSize: 13 }}>
+      <span role="status" className="muted" style={{ fontSize: 14 }}>
         {message}
       </span>
     );

@@ -329,7 +329,7 @@ export function RequestForm({
                 </span>
               </div>
             </div>
-            <p className="muted" style={{ fontSize: 13 }}>
+            <p className="muted" style={{ fontSize: 14 }}>
               Manual entry: type the details yourself. Use it for quotes, sponsorship discounts and anything priced on request.
             </p>
 
@@ -445,7 +445,7 @@ export function RequestForm({
             <button type="button" className="btn self-start" onClick={() => set("items", [...form.items, newItem()])}>
               + Add item
             </button>
-            <p className="muted" style={{ fontSize: 12 }}>
+            <p className="muted" style={{ fontSize: 13 }}>
               A request needs at least one item, so Remove only shows when there are two or more.
             </p>
           </section>
@@ -541,7 +541,7 @@ export function RequestForm({
                     <input id="spp" className="inp" value={isFull ? "£0.00" : formatPence(totals.total)} disabled />
                   </div>
                 </div>
-                <p className="muted" style={{ fontSize: 13 }}>
+                <p className="muted" style={{ fontSize: 14 }}>
                   {isFull
                     ? "Fully sponsored items skip approval and go straight to the Sponsorship log. The Operations Head is notified."
                     : `Enter the items at the discounted price the team pays. It still needs both approvals.${supplier?.default_discount_percent ? ` ${supplier.name}'s usual discount is ${supplier.default_discount_percent}%.` : ""}`}
@@ -551,7 +551,7 @@ export function RequestForm({
 
             {form.sponsorship === "sponsor_money" && supplier && (
               <div className="note flex flex-col gap-1">
-                <span style={{ fontWeight: 600, fontSize: 14 }}>
+                <span style={{ fontWeight: 600, fontSize: 15 }}>
                   {supplier.name} money: {formatPence(supplier.sponsorLeft ?? 0)} left
                 </span>
                 <span className="muted">
@@ -566,7 +566,7 @@ export function RequestForm({
               </p>
             )}
             {!canUseSponsorMoney && form.sponsorship !== "sponsor_money" && (
-              <p className="muted" style={{ fontSize: 12 }}>
+              <p className="muted" style={{ fontSize: 13 }}>
                 Pay with sponsor money is only offered when the supplier is a sponsor with money left.
               </p>
             )}
@@ -592,7 +592,7 @@ export function RequestForm({
           {/* ---------------- attachments */}
           <section className="card sec" aria-labelledby="s6">
             <h2 id="s6">
-              Attachments <span className="opt" style={{ fontSize: 14 }}>(optional)</span>
+              Attachments <span className="opt" style={{ fontSize: 15 }}>(optional)</span>
             </h2>
             <div
               className="drop"
@@ -617,7 +617,7 @@ export function RequestForm({
                   }}
                 />
               </label>
-              <span className="muted" style={{ fontSize: 13 }}>
+              <span className="muted" style={{ fontSize: 14 }}>
                 Quotes, BOMs, screenshots. PDF, PNG, JPG, XLSX.
               </span>
             </div>
@@ -629,7 +629,7 @@ export function RequestForm({
                     <button
                       type="button"
                       aria-label={`Remove ${a.file_name}`}
-                      style={{ border: 0, background: "none", cursor: "pointer", fontSize: 16, color: "var(--muted)", minWidth: 24 }}
+                      style={{ border: 0, background: "none", cursor: "pointer", fontSize: 17, color: "var(--muted)", minWidth: 24 }}
                       onClick={() =>
                         startTransition(async () => {
                           const r = await removeAttachment(a.id);
@@ -649,13 +649,13 @@ export function RequestForm({
 
         {/* ---------------- summary */}
         <aside className="card flex flex-col gap-3.5" aria-labelledby="sum-h" style={{ flex: "1 1 300px", padding: 20, position: "sticky", top: 16 }}>
-          <h2 id="sum-h" style={{ fontWeight: 600, fontSize: 16 }}>
+          <h2 id="sum-h" style={{ fontWeight: 600, fontSize: 17 }}>
             Summary
           </h2>
           <SummaryRow label={`Items (${form.items.length})${form.prices_include_vat ? " inc VAT" : ""}`} value={formatPence(totals.subtotal)} />
           <SummaryRow label={`VAT (${ctx.vatRate}%)${form.prices_include_vat ? " included" : ""}`} value={formatPence(totals.vat)} />
           <SummaryRow label="Shipping" value={form.shipping_included ? "Included" : formatPence(totals.shipping)} />
-          <div className="flex justify-between gap-3" style={{ paddingTop: 12, borderTop: "1px solid var(--border)", fontWeight: 700, fontSize: 16 }}>
+          <div className="flex justify-between gap-3" style={{ paddingTop: 12, borderTop: "1px solid var(--border)", fontWeight: 700, fontSize: 17 }}>
             <span>Total</span>
             <span>{formatPence(totals.total)}</span>
           </div>
@@ -702,7 +702,7 @@ export function RequestForm({
               Delete draft
             </button>
           )}
-          <p className="muted" style={{ fontSize: 13, lineHeight: 1.45 }}>
+          <p className="muted" style={{ fontSize: 14, lineHeight: 1.45 }}>
             {isFull
               ? "Fully sponsored items don't need approval. They're logged on the Sponsorship page."
               : "Goes to Team Principal Approval first, then Supervisor Approval. Once submitted it can be cancelled, but not deleted."}

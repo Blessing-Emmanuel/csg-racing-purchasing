@@ -174,7 +174,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             </tbody>
           </table>
         </div>
-        <p className="muted" style={{ fontSize: 13 }}>
+        <p className="muted" style={{ fontSize: 14 }}>
           Edit changes role, department and flags. &ldquo;Use backup email&rdquo; switches someone&apos;s sign-in to their backup when their uni email is closed. Inactive
           members can&apos;t sign in, but everything they submitted stays.
         </p>
@@ -214,7 +214,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           <h2 id="sup-h">Suppliers</h2>
           <AddSupplierButton />
         </div>
-        <p className="muted" style={{ fontSize: 13 }}>
+        <p className="muted" style={{ fontSize: 14 }}>
           New suppliers typed into a request are added here automatically. Marking one as a sponsor fills in the sponsorship section whenever it&apos;s picked.
         </p>
         <div className="tblwrap">
@@ -351,7 +351,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             Show more
           </Link>
         )}
-        <p className="muted" style={{ fontSize: 13 }}>
+        <p className="muted" style={{ fontSize: 14 }}>
           Every change is logged, and the log can&apos;t be edited or deleted, including by the admin.
         </p>
       </section>

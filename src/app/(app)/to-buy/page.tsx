@@ -108,7 +108,7 @@ export default async function ToBuyPage({ searchParams }: PageProps<"/to-buy">) 
         </div>
 
         <ToBuyTable rows={rows} readOnly={season.readOnly} canDeleteAny={me.is_team_principal || me.is_admin} />
-        <p className="muted" style={{ fontSize: 13 }}>
+        <p className="muted" style={{ fontSize: 14 }}>
           Submitting a request takes its items off this list. Cancelled requests can be added back.
         </p>
       </section>

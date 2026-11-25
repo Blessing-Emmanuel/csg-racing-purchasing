@@ -92,13 +92,13 @@ export function Tour({ step, onStep, onClose, overdueCap }: { step: number; onSt
           boxShadow: "0 20px 50px rgba(0, 0, 0, 0.25)",
         }}
       >
-        <span style={{ fontWeight: 600, fontSize: 12, color: "var(--primary)", textTransform: "uppercase", letterSpacing: ".05em" }}>
+        <span style={{ fontWeight: 600, fontSize: 13, color: "var(--primary)", textTransform: "uppercase", letterSpacing: ".05em" }}>
           Step {step + 1} of {TOUR_STEPS.length}
         </span>
-        <h2 id="tour-h" style={{ fontWeight: 700, fontSize: 22 }}>
+        <h2 id="tour-h" style={{ fontWeight: 700, fontSize: 23 }}>
           {s.title}
         </h2>
-        <p style={{ fontSize: 15, lineHeight: 1.55, color: "var(--text-2)" }}>{body}</p>
+        <p style={{ fontSize: 16, lineHeight: 1.55, color: "var(--text-2)" }}>{body}</p>
         <div className="flex items-center gap-1.5" aria-hidden="true">
           {TOUR_STEPS.map((_, i) => (
             <span key={i} className={`tour-dot ${i === step ? "on" : ""}`} />

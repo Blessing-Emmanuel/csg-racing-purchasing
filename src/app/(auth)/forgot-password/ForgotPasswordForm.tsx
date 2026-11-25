@@ -22,7 +22,7 @@ export function ForgotPasswordForm() {
         <input id="em" name="email" className="inp" type="email" autoComplete="username" required />
       </div>
       <SubmitButton pendingText="Sending…">Send reset link</SubmitButton>
-      <Link href="/login" className="self-center" style={{ fontSize: 14 }}>
+      <Link href="/login" className="self-center" style={{ fontSize: 15 }}>
         Back to sign in
       </Link>
     </form>

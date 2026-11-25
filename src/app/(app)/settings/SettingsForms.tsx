@@ -72,7 +72,7 @@ export function BackupEmailForm({ memberId, uniEmail, backupEmail, confirmed, pe
         <form action={switchAction} className="flex flex-col gap-2">
           <FormMessage state={switchState} />
           <input type="hidden" name="member_id" value={memberId} />
-          <p className="muted" style={{ fontSize: 13 }}>
+          <p className="muted" style={{ fontSize: 14 }}>
             Leaving uni? Switch your account to your backup email so it keeps working after your uni email is closed.
           </p>
           <SubmitButton className="btn self-start">Use my backup email for my account</SubmitButton>

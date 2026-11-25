@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </p>
       )}
       <LoginForm next={next} />
-      <p className="muted text-center" style={{ fontSize: 13, lineHeight: 1.45 }}>
+      <p className="muted text-center" style={{ fontSize: 14, lineHeight: 1.45 }}>
         Access is invite-only
       </p>
     </>

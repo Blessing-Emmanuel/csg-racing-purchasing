@@ -90,22 +90,22 @@ export default async function SponsorshipPage({ searchParams }: PageProps<"/spon
       <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
         <div className="card flex flex-col gap-1.5" style={{ padding: 16 }}>
           <span className="kicker">Value received</span>
-          <span style={{ fontWeight: 700, fontSize: 24 }}>{formatPence(valueReceived)}</span>
-          <span className="muted" style={{ fontSize: 12 }}>
+          <span style={{ fontWeight: 700, fontSize: 25 }}>{formatPence(valueReceived)}</span>
+          <span className="muted" style={{ fontSize: 13 }}>
             Full value of sponsored items this season
           </span>
         </div>
         <div className="card flex flex-col gap-1.5" style={{ padding: 16 }}>
           <span className="kicker">Saved by discounts</span>
-          <span style={{ fontWeight: 700, fontSize: 24 }}>{formatPence(savedByDiscounts)}</span>
-          <span className="muted" style={{ fontSize: 12 }}>
+          <span style={{ fontWeight: 700, fontSize: 25 }}>{formatPence(savedByDiscounts)}</span>
+          <span className="muted" style={{ fontSize: 13 }}>
             From partial sponsorship
           </span>
         </div>
         <div className="card flex flex-col gap-1.5" style={{ padding: 16, borderColor: "var(--primary)" }}>
           <span className="kicker">{me.is_finance ? "Waiting for you" : "Waiting for finance"}</span>
-          <span style={{ fontWeight: 700, fontSize: 24 }}>{unacknowledged}</span>
-          <span className="muted" style={{ fontSize: 12 }}>
+          <span style={{ fontWeight: 700, fontSize: 25 }}>{unacknowledged}</span>
+          <span className="muted" style={{ fontSize: 13 }}>
             Not acknowledged yet
           </span>
         </div>
@@ -116,7 +116,7 @@ export default async function SponsorshipPage({ searchParams }: PageProps<"/spon
           <h2 id="cr-h" className="section-title">
             Sponsor money
           </h2>
-          <p className="muted" style={{ fontSize: 13, maxWidth: 760 }}>
+          <p className="muted" style={{ fontSize: 14, maxWidth: 760 }}>
             Counted in the season&apos;s budget, but each sponsor&apos;s money can only be used on orders from that sponsor. Requests pick it under
             Sponsorship when the supplier matches.
           </p>
@@ -128,7 +128,7 @@ export default async function SponsorshipPage({ searchParams }: PageProps<"/spon
             return (
               <div key={c.id} className="card flex flex-col gap-2.5" style={{ padding: 18 }}>
                 <div className="flex items-center justify-between gap-2">
-                  <span style={{ fontWeight: 600, fontSize: 16 }}>{c.name}</span>
+                  <span style={{ fontWeight: 600, fontSize: 17 }}>{c.name}</span>
                   <span className="tag tag-part">Credit</span>
                 </div>
                 <div className="flex justify-between">
@@ -138,11 +138,11 @@ export default async function SponsorshipPage({ searchParams }: PageProps<"/spon
                 <div className="flex overflow-hidden" style={{ height: 10, borderRadius: 5, background: "var(--bar-track)" }} role="img" aria-label={`About ${pct}% of ${c.name} money spent`}>
                   <div style={{ width: `${pct}%`, background: "var(--bar-spent)" }} />
                 </div>
-                <div className="flex justify-between" style={{ fontSize: 13 }}>
+                <div className="flex justify-between" style={{ fontSize: 14 }}>
                   <span className="muted">{formatPence(c.spent)} spent</span>
                   <span style={{ fontWeight: 600 }}>{formatPence(c.left)} left</span>
                 </div>
-                <span className="muted" style={{ fontSize: 12 }}>
+                <span className="muted" style={{ fontSize: 13 }}>
                   Only for orders from {c.name} · {plural(c.uses, "request")} used it
                 </span>
               </div>
@@ -272,7 +272,7 @@ export default async function SponsorshipPage({ searchParams }: PageProps<"/spon
             </tbody>
           </table>
         </div>
-        <p className="muted" style={{ fontSize: 13 }}>
+        <p className="muted" style={{ fontSize: 14 }}>
           Partly sponsored items still go through the normal request and approval flow for the part the team pays. They show up here too.
         </p>
       </section>

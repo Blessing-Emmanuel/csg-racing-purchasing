@@ -238,7 +238,7 @@ export default async function PastRequestsPage({ searchParams }: PageProps<"/pas
           </tbody>
         </table>
       </div>
-      <p className="muted" style={{ fontSize: 13 }}>
+      <p className="muted" style={{ fontSize: 14 }}>
         Showing {rows.length} of {total} · Season {season.name}. Switch season in the sidebar to see older ones.
       </p>
     </>

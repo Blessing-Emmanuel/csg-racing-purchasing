@@ -79,13 +79,13 @@ export function DeliveryPanel({ request, me, requesterIsTp, readOnly, proofs, re
           <button type="button" className="btn" disabled>
             Upload proof of delivery
           </button>
-          <p className="muted" style={{ fontSize: 12, lineHeight: 1.45 }}>
+          <p className="muted" style={{ fontSize: 13, lineHeight: 1.45 }}>
             A photo of the delivered item. Someone other than the uploader confirms it before it&apos;s marked delivered.
           </p>
           <button type="button" className="btn" disabled>
             Request a return
           </button>
-          <p className="muted" style={{ fontSize: 12, lineHeight: 1.45 }}>
+          <p className="muted" style={{ fontSize: 13, lineHeight: 1.45 }}>
             Needs a reason and proof (return label or confirmation). The Team Principal approves. The request is marked Returned, not deleted.
           </p>
         </section>
@@ -99,7 +99,7 @@ function OrderForm({ requestId }: { requestId: string }) {
   return (
     <section className="card sec" aria-labelledby="ord-h" style={{ border: "2px solid var(--primary)" }}>
       <h2 id="ord-h">Place the order</h2>
-      <p className="muted" style={{ fontSize: 13 }}>
+      <p className="muted" style={{ fontSize: 14 }}>
         Both approvals are done. Once you&apos;ve ordered it on the team card, mark it ordered.
       </p>
       <FormMessage state={state} />
@@ -140,7 +140,7 @@ function ArrivalForm({ requestId, current }: { requestId: string; current: strin
         </div>
         <SubmitButton className="btn">Update</SubmitButton>
       </form>
-      <p className="muted" style={{ fontSize: 12 }}>
+      <p className="muted" style={{ fontSize: 13 }}>
         Anyone can update this. Every change is logged.
       </p>
     </section>
@@ -211,7 +211,7 @@ function ProofSection({ requestId, meId, canUpload, proofs }: { requestId: strin
               }}
             />
           </label>
-          <p className="muted" style={{ fontSize: 12, lineHeight: 1.45 }}>
+          <p className="muted" style={{ fontSize: 13, lineHeight: 1.45 }}>
             A photo of the delivered item. Someone other than the uploader confirms it before it&apos;s marked delivered.
           </p>
         </>
@@ -248,7 +248,7 @@ function ReturnForm({ requestId }: { requestId: string }) {
       <button type="button" className="btn" onClick={() => dialog.current?.showModal()}>
         Request a return
       </button>
-      <p className="muted" style={{ fontSize: 12, lineHeight: 1.45 }}>
+      <p className="muted" style={{ fontSize: 13, lineHeight: 1.45 }}>
         Needs a reason and proof (return label or confirmation). The Team Principal approves. The request is marked Returned, not deleted.
       </p>
       <dialog ref={dialog} className="modal" aria-labelledby="ret-dlg-h">

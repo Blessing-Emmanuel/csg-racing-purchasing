@@ -68,7 +68,7 @@ export function ToBuyTable({ rows, readOnly, canDeleteAny }: { rows: ToBuyRow[];
           >
             Delete
           </button>
-          <span className="muted" style={{ fontSize: 13 }}>
+          <span className="muted" style={{ fontSize: 14 }}>
             {canDeleteAny
               ? "You can delete any item."
               : "You can delete items you added. The Team Principal and the admin can delete any item."}

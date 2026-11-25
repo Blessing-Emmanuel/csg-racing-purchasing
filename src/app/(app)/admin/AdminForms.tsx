@@ -330,7 +330,7 @@ export function NewSeasonForm({
         <input type="checkbox" name="carry_undelivered" className="chk" defaultChecked />
         Carry over undelivered orders ({undeliveredCount})
       </label>
-      <span className="muted" style={{ fontSize: 12 }}>
+      <span className="muted" style={{ fontSize: 13 }}>
         Everything else stays in the current season, which becomes read-only. Budgets aren&apos;t copied; set them for the new season afterwards.
       </span>
       <SubmitButton className="btn btn-primary self-start">Start new season</SubmitButton>

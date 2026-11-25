@@ -190,7 +190,7 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
               Edit claim
             </Link>
           )}
-          <Link href="/reimbursements" style={{ fontSize: 14 }}>
+          <Link href="/reimbursements" style={{ fontSize: 15 }}>
             Close
           </Link>
         </section>
@@ -249,7 +249,7 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
             </tbody>
           </table>
         </div>
-        <p className="muted" style={{ fontSize: 13 }}>
+        <p className="muted" style={{ fontSize: 14 }}>
           The supervisor marks a claim as paid and adds the date.
         </p>
       </section>

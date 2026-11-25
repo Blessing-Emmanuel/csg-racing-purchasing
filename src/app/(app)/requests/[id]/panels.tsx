@@ -11,7 +11,7 @@ export function ReviewPanel({ requestId, stage, splitNote }: { requestId: string
   return (
     <section className="card sec" aria-labelledby="rev-h" style={{ border: "2px solid var(--primary)" }}>
       <h2 id="rev-h">Your review</h2>
-      <p className="muted" style={{ fontSize: 13, lineHeight: 1.45 }}>
+      <p className="muted" style={{ fontSize: 14, lineHeight: 1.45 }}>
         {stage === "team_principal"
           ? "This needs Team Principal Approval before it goes to the supervisor."
           : "Team Principal Approval is done. You're the last step before ordering."}
@@ -40,7 +40,7 @@ export function ReviewPanel({ requestId, stage, splitNote }: { requestId: string
           Reject
         </SubmitButton>
       </form>
-      <p className="muted" style={{ fontSize: 12, lineHeight: 1.45 }}>
+      <p className="muted" style={{ fontSize: 13, lineHeight: 1.45 }}>
         {stage === "supervisor"
           ? "Requesting changes sends it back to the requester, then back to you. If they change the items or the total, it needs Team Principal Approval again first. Rejecting ends the request."
           : "Requesting changes sends it back to the requester, then back to you. Rejecting ends the request."}
@@ -56,7 +56,7 @@ export function RequesterPanel({ requestId, canEdit, canCancel, ordered }: { req
   return (
     <section className="card sec" aria-labelledby="own-h">
       <h2 id="own-h">Requester actions</h2>
-      <p className="muted" style={{ fontSize: 12 }}>
+      <p className="muted" style={{ fontSize: 13 }}>
         Only you see these.
       </p>
       <FormMessage state={state} />
@@ -74,7 +74,7 @@ export function RequesterPanel({ requestId, canEdit, canCancel, ordered }: { req
           Cancel request
         </button>
       )}
-      <p className="muted" style={{ fontSize: 12, lineHeight: 1.45 }}>
+      <p className="muted" style={{ fontSize: 13, lineHeight: 1.45 }}>
         {ordered
           ? "This has been ordered and can't be cancelled. If it needs to go back, request a return."
           : "Cancelling asks whether to put the items back on the to-buy wishlist. Once ordered, there's no cancel button, only a return request."}
@@ -116,7 +116,7 @@ export function UrgentToggle({ requestId, urgent }: { requestId: string; urgent:
         <input type="hidden" name="urgent" value={urgent ? "false" : "true"} />
         <SubmitButton className="btn w-full">{urgent ? "Remove urgent flag" : "Mark urgent"}</SubmitButton>
       </form>
-      <p className="muted" style={{ fontSize: 12 }}>
+      <p className="muted" style={{ fontSize: 13 }}>
         Only the Team Principal can mark requests urgent. Urgent requests sort near the top.
       </p>
     </section>

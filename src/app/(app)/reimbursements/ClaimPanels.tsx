@@ -12,7 +12,7 @@ export function ClaimReview({ claimId, stageLabel }: { claimId: string; stageLab
   const [state, action] = useActionState(reviewClaim, undefined);
   return (
     <form action={action} className="flex flex-col gap-3">
-      <p className="muted" style={{ fontSize: 13 }}>
+      <p className="muted" style={{ fontSize: 14 }}>
         Waiting for your review ({stageLabel}).
       </p>
       <FormMessage state={state} />

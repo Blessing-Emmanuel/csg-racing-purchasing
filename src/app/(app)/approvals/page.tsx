@@ -70,8 +70,8 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
         <div className="flex flex-col gap-1.5" style={{ flex: "1 1 420px" }}>
           <div className="flex flex-wrap items-center gap-2">
             <span className={URGENCY_CLASS[u]}>{URGENCY_LABEL[u]}</span>
-            <span style={{ fontWeight: 600, fontSize: 16 }}>{r.title}</span>
-            <span className="muted" style={{ fontSize: 13 }}>
+            <span style={{ fontWeight: 600, fontSize: 17 }}>{r.title}</span>
+            <span className="muted" style={{ fontSize: 14 }}>
               {r.ref}
             </span>
           </div>
@@ -89,7 +89,7 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <span style={{ fontWeight: 700, fontSize: 16 }}>{formatPence(r.total_pence)}</span>
+          <span style={{ fontWeight: 700, fontSize: 17 }}>{formatPence(r.total_pence)}</span>
           <Link className={action.primary ? "btn btn-primary" : "btn"} href={`/requests/${r.id}`}>
             {action.label}
           </Link>
@@ -126,7 +126,7 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
       <div className="flex flex-col gap-2.5">
         {tab === "waiting" && (
           <>
-            <p className="muted" style={{ fontSize: 13 }}>
+            <p className="muted" style={{ fontSize: 14 }}>
               Sorted by urgency
             </p>
             {waiting.length ? waiting.map((r) => requestCard(r, { label: "Review", primary: true })) : empty("Nothing is waiting for your review.")}
@@ -140,8 +140,8 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
                   <div className="flex flex-col gap-1.5" style={{ flex: "1 1 420px" }}>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={STATUS.changes_requested.pill}>Changes requested</span>
-                      <span style={{ fontWeight: 600, fontSize: 16 }}>{r.title}</span>
-                      <span className="muted" style={{ fontSize: 13 }}>
+                      <span style={{ fontWeight: 600, fontSize: 17 }}>{r.title}</span>
+                      <span className="muted" style={{ fontSize: 14 }}>
                         {r.ref}
                       </span>
                     </div>
@@ -165,8 +165,8 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
                   <div className="flex flex-col gap-1.5" style={{ flex: "1 1 420px" }}>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="pill s-progress">{claimStatusLabel(c.status, !!c.receipt_path, c.paid_on)}</span>
-                      <span style={{ fontWeight: 600, fontSize: 16 }}>{c.item}</span>
-                      <span className="muted" style={{ fontSize: 13 }}>
+                      <span style={{ fontWeight: 600, fontSize: 17 }}>{c.item}</span>
+                      <span className="muted" style={{ fontSize: 14 }}>
                         {c.ref}
                       </span>
                     </div>
@@ -179,7 +179,7 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span style={{ fontWeight: 700, fontSize: 16 }}>{formatPence(c.price_pence)}</span>
+                    <span style={{ fontWeight: 700, fontSize: 17 }}>{formatPence(c.price_pence)}</span>
                     <Link className="btn btn-primary" href={`/reimbursements?claim=${c.id}`}>
                       Review
                     </Link>
@@ -193,7 +193,7 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
 
       <section className="card sec" aria-labelledby="blk-h">
         <h2 id="blk-h">Blocked from submitting</h2>
-        <p className="muted" style={{ fontSize: 13 }}>
+        <p className="muted" style={{ fontSize: 14 }}>
           People with {settings.overdue_cap} or more overdue deliveries that have no confirmed proof. You or the admin can override.
         </p>
         {(blocked ?? []).length === 0 && <p className="muted">Nobody is blocked.</p>}

@@ -179,7 +179,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
 
   return (
     <>
-      <Link href={["delivered", "rejected", "cancelled", "returned"].includes(status) ? "/past" : "/"} style={{ fontSize: 14 }}>
+      <Link href={["delivered", "rejected", "cancelled", "returned"].includes(status) ? "/past" : "/"} style={{ fontSize: 15 }}>
         ← {["delivered", "rejected", "cancelled", "returned"].includes(status) ? "Past requests" : "Active requests"}
       </Link>
       <Notice text={typeof query.notice === "string" ? NOTICES[query.notice] : null} />
@@ -206,7 +206,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
                 {s.state === "done" ? "✓" : s.state === "stopped" ? "✕" : i + 1}
               </span>
               <span style={{ fontWeight: 600 }}>{s.label}</span>
-              <span style={{ fontSize: 12 }} className={s.state === "now" ? undefined : "muted"}>
+              <span style={{ fontSize: 13 }} className={s.state === "now" ? undefined : "muted"}>
                 {s.detail}
               </span>
             </li>
@@ -218,7 +218,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
         <div className="flex min-w-0 flex-col gap-4" style={{ flex: "999 1 560px" }}>
           <section className="card" aria-labelledby="items-h" style={{ overflow: "hidden" }}>
             <div style={{ padding: "20px 20px 8px" }}>
-              <h2 id="items-h" style={{ fontWeight: 600, fontSize: 16 }}>
+              <h2 id="items-h" style={{ fontWeight: 600, fontSize: 17 }}>
                 Items
               </h2>
             </div>
@@ -242,7 +242,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
                         {it.name || "Unnamed item"}
                         {it.link && (
                           <div>
-                            <a href={it.link} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 400, fontSize: 12 }}>
+                            <a href={it.link} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 400, fontSize: 13 }}>
                               Product link
                             </a>
                           </div>
@@ -265,15 +265,15 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
                 {r.prices_include_vat ? " included" : ""} ·{" "}
                 {r.shipping_included ? "Shipping included" : `Shipping ${formatPence(r.shipping_pence)}`}
               </span>
-              <span style={{ fontWeight: 700, fontSize: 16 }}>Total {formatPence(r.total_pence)}</span>
+              <span style={{ fontWeight: 700, fontSize: 17 }}>Total {formatPence(r.total_pence)}</span>
               {r.sponsorship === "sponsor_money" && (
-                <span className="muted" style={{ fontSize: 13 }}>
+                <span className="muted" style={{ fontSize: 14 }}>
                   {formatPence(r.sponsor_amount_pence)} from {r.supplier_name} money · {formatPence(r.budget_amount_pence)} from the{" "}
                   {r.department_name} budget
                 </span>
               )}
               {r.sponsorship === "partial" && r.sponsor_full_value_pence != null && (
-                <span className="muted" style={{ fontSize: 13 }}>
+                <span className="muted" style={{ fontSize: 14 }}>
                   Full value {formatPence(r.sponsor_full_value_pence)} · the team pays {formatPence(r.total_pence)}
                 </span>
               )}

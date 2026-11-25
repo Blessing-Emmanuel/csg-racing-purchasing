@@ -61,7 +61,7 @@ export function ClaimForm({ departments, initial, status }: { departments: { id:
           </button>
         </div>
         {!form.already_bought && (
-          <p className="muted" style={{ fontSize: 13 }}>
+          <p className="muted" style={{ fontSize: 14 }}>
             Get approval before you spend. Add the receipt once you&apos;ve bought it, and the claim moves on to payment.
           </p>
         )}
@@ -136,7 +136,7 @@ export function ClaimForm({ departments, initial, status }: { departments: { id:
             {busy ? "Working…" : form.receipt_name ? "Replace receipt" : "Upload receipt"}
             <input type="file" accept={RECEIPT_TYPES} className="sr-only-label" disabled={busy} onChange={(e) => onReceipt(e.target.files?.[0])} />
           </label>
-          <span className="muted" style={{ fontSize: 13 }}>
+          <span className="muted" style={{ fontSize: 14 }}>
             {form.receipt_name ?? "Photo or PDF of the receipt or order confirmation"}
           </span>
         </div>

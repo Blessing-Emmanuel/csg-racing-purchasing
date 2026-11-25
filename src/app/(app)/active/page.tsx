@@ -87,7 +87,7 @@ export default async function ActiveRequestsPage({ searchParams }: PageProps<"/a
           atRiskDays={settings.at_risk_days}
           emptyText={filtered ? "No active requests match these filters" : "No active requests"}
         />
-        <Link href="/past" className="self-start" style={{ fontSize: 14 }}>
+        <Link href="/past" className="self-start" style={{ fontSize: 15 }}>
           See past requests
         </Link>
       </section>

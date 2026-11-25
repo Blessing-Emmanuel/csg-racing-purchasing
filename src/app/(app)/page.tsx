@@ -7,7 +7,6 @@ import { getSeasonRequests } from "@/lib/requests";
 import { remaining, summariseMoney } from "@/lib/money";
 import { formatPence, formatShortDate, londonDay, londonToday } from "@/lib/format";
 import { sortByUrgency } from "@/lib/urgency";
-import { ACTIVE_STATUSES } from "@/lib/status";
 import { InfoTip, Notice } from "@/components/ui";
 import { DraftsTable } from "./DraftsTable";
 import { ActiveRequestsTable } from "./ActiveRequestsTable";
@@ -18,7 +17,10 @@ const NOTICES: Record<string, string> = {
   "password-updated": "Your password has been updated.",
 };
 
-/** How many active requests the dashboard shows before "See all". */
+/** Statuses shown on the dashboard: requests still waiting on someone (not approved or bought yet). */
+const STILL_IN_REVIEW = ["submitted", "awaiting_supervisor", "changes_requested"] as const;
+
+/** How many active requests the dashboard shows before "See more". */
 const DASHBOARD_ROWS = 5;
 
 export default async function DashboardPage({ searchParams }: PageProps<"/">) {
@@ -64,12 +66,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
 
   // ---------------------------------------------------------------- active list
   // Only the most urgent few here; the Active requests page has them all.
-  const active = requests.filter(
-    (r) =>
-      (ACTIVE_STATUSES as readonly string[]).includes(r.status) &&
-      // Drafts are private working copies; they're listed under "Your drafts".
-      r.status !== "draft",
-  );
+  // The dashboard only shows requests still going through approval. Once
+  // approved or ordered, they're on the Active requests page, not here.
+  const active = requests.filter((r) => (STILL_IN_REVIEW as readonly string[]).includes(r.status));
   const sorted = sortByUrgency(active, today, settings.at_risk_days);
   const mostUrgent = sorted.slice(0, DASHBOARD_ROWS);
   const myDrafts = requests.filter((r) => r.status === "draft" && r.requester_id === me.id);
@@ -82,7 +81,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <p style={{ fontSize: 18, fontWeight: 500, color: "var(--text)", marginBottom: 10 }}>Welcome back {me.display_name}</p>
+          <p style={{ fontSize: 19, fontWeight: 500, color: "var(--text)", marginBottom: 10 }}>Welcome back {me.display_name}</p>
           <h1 className="page-title">
             Dashboard
           </h1>
@@ -157,16 +156,16 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
           <div className="flex flex-wrap items-center gap-5">
             {/* The money we have to start with, shown once rather than as a card. */}
             <span className="inline-flex items-center gap-2">
-              <span className="muted" style={{ fontSize: 13 }}>
+              <span className="muted" style={{ fontSize: 14 }}>
                 Budget
               </span>
-              <strong style={{ fontSize: 17 }}>{money.budget == null ? "Not set" : formatPence(money.budget)}</strong>
+              <strong style={{ fontSize: 18 }}>{money.budget == null ? "Not set" : formatPence(money.budget)}</strong>
               <InfoTip label="About the budget">
                 How much money we have
               </InfoTip>
             </span>
             <form method="get" className="flex items-center gap-2">
-              <label htmlFor="money-dept" className="muted" style={{ fontSize: 13 }}>
+              <label htmlFor="money-dept" className="muted" style={{ fontSize: 14 }}>
                 Show
               </label>
               <select id="money-dept" name="money" className="inp" defaultValue={moneyDept} style={{ width: 200 }}>
@@ -200,7 +199,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
           <h2 id="dept-h" className="section-title">
             Spend by department
           </h2>
-          <div className="muted flex flex-wrap gap-4" style={{ fontSize: 13 }}>
+          <div className="muted flex flex-wrap gap-4" style={{ fontSize: 14 }}>
             {[
               ["Spent", "var(--bar-spent)"],
               ["Approved", "var(--bar-committed)"],
@@ -259,13 +258,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
       </section>
 
       {/* ---------------- active requests */}
-      <section aria-labelledby="active-h" className="flex flex-col gap-3">
+      <section aria-labelledby="active-h" className="flex flex-col gap-3" style={{ marginTop: 20 }}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="active-h" className="section-title">
+          <h2 id="active-h" className="section-title" style={{ color: "var(--text)", fontWeight: 700 }}>
             Active requests
           </h2>
           {sorted.length > 0 && (
-            <Link href="/active" style={{ fontSize: 14 }}>
+            <Link href="/active" style={{ fontSize: 15 }}>
               See more{sorted.length > DASHBOARD_ROWS ? ` (+${sorted.length - DASHBOARD_ROWS})` : ""}
             </Link>
           )}
@@ -302,7 +301,7 @@ function MoneyCard({ label, value, info, highlight }: { label: string; value: st
         <span className="kicker">{label}</span>
         <InfoTip label={`About ${label.toLowerCase()}`}>{info}</InfoTip>
       </div>
-      <span style={{ fontWeight: 700, fontSize: 24 }}>{value}</span>
+      <span style={{ fontWeight: 700, fontSize: 25 }}>{value}</span>
     </div>
   );
 }

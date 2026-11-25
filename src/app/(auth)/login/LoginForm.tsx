@@ -34,7 +34,7 @@ export function LoginForm({ next }: { next?: string }) {
         <input id="pw" name="password" className="inp" type="password" autoComplete="current-password" required />
       </div>
       <SubmitButton pendingText="Signing in…">Sign in</SubmitButton>
-      <Link href="/forgot-password" className="self-center" style={{ fontSize: 14 }}>
+      <Link href="/forgot-password" className="self-center" style={{ fontSize: 15 }}>
         Forgot password?
       </Link>
     </form>
