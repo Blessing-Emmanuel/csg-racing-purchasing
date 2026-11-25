@@ -1,0 +1,28 @@
+// Cloudflare Workers config for the production app (orders.csg.racing).
+// Built with OpenNext: `npm run deploy`. See README for local development.
+//
+// Secrets are NOT stored here. Set them once with:
+//   npx wrangler secret put SUPABASE_SECRET_KEY
+//   npx wrangler secret put RESEND_API_KEY
+//   npx wrangler secret put CRON_SECRET
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "csg-racing-purchasing",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-11-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	// Adds orders.csg.racing as a custom domain on deploy (Cloudflare creates
+	// the DNS record itself; don't add one by hand).
+	"routes": [{ "pattern": "orders.csg.racing", "custom_domain": true }],
+	// Non-secret settings. NEXT_PUBLIC_* values are baked in at build time,
+	// so they must also be in .env.production (or the build environment).
+	"vars": {
+		"NEXT_PUBLIC_SITE_URL": "https://orders.csg.racing",
+		"EMAIL_FROM": "CSG Racing Purchasing <purchasing@csg.racing>"
+	},
+	"observability": { "enabled": true }
+}

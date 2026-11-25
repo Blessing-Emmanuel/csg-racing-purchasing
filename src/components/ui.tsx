@@ -1,0 +1,68 @@
+/**
+ * Small presentational pieces used on many pages.
+ * Server- and client-safe (no hooks).
+ */
+import { roleLabel, type RoleInfo } from "@/lib/format";
+
+export type PersonLike = {
+  full_name: string | null;
+  role: RoleInfo["role"];
+  department?: { name: string } | null;
+  department_name?: string | null;
+};
+
+export function personRole(p: PersonLike | null | undefined): string {
+  if (!p) return "";
+  return roleLabel({ role: p.role, department_name: p.department_name ?? p.department?.name ?? null });
+}
+
+/** A person's full name, with their role as secondary text underneath. */
+export function Person({ person }: { person: PersonLike | null | undefined }) {
+  if (!person) return <span className="muted">Unknown</span>;
+  return (
+    <>
+      {person.full_name ?? "Invited member"}
+      <div className="sub">{personRole(person)}</div>
+    </>
+  );
+}
+
+/** A person inline: "Full Name (Role)". */
+export function personInline(p: PersonLike | null | undefined): string {
+  if (!p) return "Someone";
+  return `${p.full_name ?? "Invited member"} (${personRole(p)})`;
+}
+
+export function PageHeader({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col gap-1">
+        <h1 className="page-title">{title}</h1>
+        {subtitle && (
+          <p className="muted" style={{ maxWidth: 760 }}>
+            {subtitle}
+          </p>
+        )}
+      </div>
+      {children && <div className="flex flex-wrap gap-2">{children}</div>}
+    </header>
+  );
+}
+
+/** A notice shown at the top of a page after a redirect (?notice=...). */
+export function Notice({ text, tone = "ok" }: { text?: string | null; tone?: "ok" | "warn" | "danger" | "info" }) {
+  if (!text) return null;
+  return (
+    <p role="status" className={`banner banner-${tone}`}>
+      {text}
+    </p>
+  );
+}
