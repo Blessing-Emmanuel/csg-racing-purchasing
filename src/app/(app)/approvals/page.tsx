@@ -30,7 +30,7 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
   const supabase = await createClient();
   const { data: claims } = await supabase
     .from("reimbursement_claims")
-    .select("*, claimant:members!reimbursement_claims_claimant_id_fkey(full_name, role, department:departments(name)), department:departments(name)")
+    .select("*, claimant:members!reimbursement_claims_claimant_id_fkey(full_name, role, title, department:departments(name)), department:departments(name)")
     .eq("season_id", season.id)
     .order("submitted_at");
 
@@ -107,7 +107,7 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
         title="Approvals"
         subtitle={
           tp
-            ? "Team Principal Approval comes first. Nothing reaches Supervisor Approval until you've approved it."
+            ? "Look at what's waiting for your approval. Nothing goes to the Supervisor until you've approved it."
             : "Look at what's waiting for your approval, then place the order for anything you've approved."
         }
       />
@@ -169,7 +169,7 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
                     </div>
                     <div className="meta">
                       <span>
-                        {c.claimant?.full_name} ({c.claimant ? roleLabel({ role: c.claimant.role, department_name: c.claimant.department?.name }) : ""})
+                        {c.claimant?.full_name} ({c.claimant ? roleLabel({ role: c.claimant.role, department_name: c.claimant.department?.name, title: c.claimant.title }) : ""})
                       </span>
                       <span>{c.already_bought ? `Already bought on ${formatDate(c.bought_on)}` : `Planning to buy on ${formatDate(c.bought_on)}`}</span>
                       <span>{c.receipt_path ? "Receipt attached" : "No receipt yet"}</span>

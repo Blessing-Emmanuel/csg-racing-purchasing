@@ -30,7 +30,7 @@ export default async function ToBuyPage({ searchParams }: PageProps<"/to-buy">) 
   const { data } = await supabase
     .from("to_buy_items")
     .select(
-      "*, department:departments(name), adder:members!to_buy_items_added_by_fkey(full_name, role, department:departments(name)), request:requests(id, status, ref)",
+      "*, department:departments(name), adder:members!to_buy_items_added_by_fkey(full_name, role, title, department:departments(name)), request:requests(id, status, ref)",
     )
     .eq("season_id", season.id)
     .order("created_at", { ascending: false });
@@ -56,7 +56,7 @@ export default async function ToBuyPage({ searchParams }: PageProps<"/to-buy">) 
       quantity: i.quantity,
       department: i.department?.name ?? "",
       addedByName: i.adder?.full_name ?? "",
-      addedByRole: i.adder ? roleLabel({ role: i.adder.role, department_name: i.adder.department?.name }) : "",
+      addedByRole: i.adder ? roleLabel({ role: i.adder.role, department_name: i.adder.department?.name, title: i.adder.title }) : "",
       tags,
       orderBy: ob ? formatShortDate(ob) : null,
       orderByClass: orderByBadge(ob, today, settings.at_risk_days),

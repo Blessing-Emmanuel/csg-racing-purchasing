@@ -130,10 +130,13 @@ export function formatLeadTime(days: number | null | undefined): string {
 export type RoleInfo = {
   role: "team_principal" | "supervisor" | "head";
   department_name?: string | null;
+  /** A job title set by the admin (e.g. "Chassis Lead"), shown instead of the usual label. */
+  title?: string | null;
 };
 
 /** The role as shown under a person's name: "Team Principal", "Electrical Head" ... */
 export function roleLabel(m: RoleInfo): string {
+  if (m.title) return m.title;
   if (m.role === "team_principal") return "Team Principal";
   if (m.role === "supervisor") return "Supervisor";
   return m.department_name ? `${m.department_name} Head` : "Head";

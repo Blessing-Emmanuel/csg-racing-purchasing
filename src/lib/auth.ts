@@ -66,7 +66,7 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
     role: m.role,
     department_id: m.department_id,
     department_name,
-    role_label: roleLabel({ role: m.role, department_name }),
+    role_label: roleLabel({ role: m.role, department_name, title: m.title }),
     is_admin: m.is_admin,
     is_finance: m.is_finance,
     is_team_principal: m.role === "team_principal",

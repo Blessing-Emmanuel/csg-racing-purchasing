@@ -15,3 +15,12 @@ describe("emailVariants", () => {
     expect(emailVariants("someone@notcity.ac.uk")).toEqual(["someone@notcity.ac.uk"]);
   });
 });
+
+import { roleLabel } from "@/lib/format";
+
+describe("roleLabel", () => {
+  it("uses a job title when there is one", () => {
+    expect(roleLabel({ role: "head", department_name: "Mechanical", title: "Chassis Lead" })).toBe("Chassis Lead");
+    expect(roleLabel({ role: "head", department_name: "Mechanical" })).toBe("Mechanical Head");
+  });
+});

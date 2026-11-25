@@ -49,12 +49,12 @@ export default async function PastRequestsPage({ searchParams }: PageProps<"/pas
     getSeasonRequests(season.id),
     supabase
       .from("reviews")
-      .select("request_id, created_at, reviewer:members(full_name, role, department:departments(name))")
+      .select("request_id, created_at, reviewer:members(full_name, role, title, department:departments(name))")
       .eq("decision", "reject")
       .not("request_id", "is", null),
     supabase
       .from("sponsored_items")
-      .select("*, supplier:suppliers(name), department:departments(name), logger:members!sponsored_items_logged_by_fkey(full_name, role, department:departments(name))")
+      .select("*, supplier:suppliers(name), department:departments(name), logger:members!sponsored_items_logged_by_fkey(full_name, role, title, department:departments(name))")
       .eq("season_id", season.id)
       .eq("kind", "full"),
   ]);
@@ -83,7 +83,7 @@ export default async function PastRequestsPage({ searchParams }: PageProps<"/pas
           status: r.status as DisplayStatus,
           outcomeNote:
             r.status === "rejected" && reviewer
-              ? `By ${reviewer.full_name} (${roleLabel({ role: reviewer.role, department_name: reviewer.department?.name })})`
+              ? `By ${reviewer.full_name} (${roleLabel({ role: reviewer.role, department_name: reviewer.department?.name, title: reviewer.title })})`
               : r.status === "returned" && r.refund_pence != null
                 ? `Refund ${formatPence(r.refund_pence)}`
                 : null,
@@ -105,7 +105,7 @@ export default async function PastRequestsPage({ searchParams }: PageProps<"/pas
         department: s.department?.name ?? null,
         requesterId: s.logged_by,
         requesterName: s.logger?.full_name ?? "",
-        requesterRole: s.logger ? roleLabel({ role: s.logger.role, department_name: s.logger.department?.name }) : "",
+        requesterRole: s.logger ? roleLabel({ role: s.logger.role, department_name: s.logger.department?.name, title: s.logger.title }) : "",
         total: 0,
         closed: s.created_at,
         status: "delivered",

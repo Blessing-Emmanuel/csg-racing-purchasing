@@ -28,7 +28,7 @@ async function sendInvite(memberId: string): Promise<{ link?: string; error?: st
 
   const { data: m } = await supabase
     .from("members")
-    .select("uni_email, role, department:departments(name)")
+    .select("uni_email, role, title, department:departments(name)")
     .eq("id", memberId)
     .single();
   if (!m) return { error: "Member not found." };
@@ -38,7 +38,7 @@ async function sendInvite(memberId: string): Promise<{ link?: string; error?: st
     to: m.uni_email,
     subject: "You're invited to CSG Racing Purchasing",
     lines: [
-      `You've been invited to CSG Racing Purchasing as ${roleLabel({ role: m.role, department_name: m.department?.name })}.`,
+      `You've been invited to CSG Racing Purchasing as ${roleLabel({ role: m.role, department_name: m.department?.name, title: m.title })}.`,
       "Use the link below to set up your account. It works once and expires in 7 days.",
     ],
     link: { label: "Set up your account", url: link },
@@ -62,6 +62,7 @@ export async function inviteMember(_prev: FormState, formData: FormData): Promis
     p_is_finance: checkbox(formData, "is_finance"),
   });
   if (error || !memberId) return { error: error?.message ?? "Couldn't invite them." };
+  await supabase.rpc("admin_set_member_title", { p_member_id: memberId, p_title: field(formData, "title") });
 
   const sent = await sendInvite(memberId);
   revalidatePath("/admin");
@@ -86,6 +87,7 @@ export async function updateMember(_prev: FormState, formData: FormData): Promis
     p_department_id: field(formData, "department_id") || (null as unknown as string),
     p_is_finance: checkbox(formData, "is_finance"),
   });
+  if (!error) await supabase.rpc("admin_set_member_title", { p_member_id: field(formData, "member_id"), p_title: field(formData, "title") });
   revalidatePath("/admin");
   return error ? { error: error.message } : { message: "Saved." };
 }

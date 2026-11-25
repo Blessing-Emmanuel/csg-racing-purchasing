@@ -26,7 +26,7 @@ export const getMembers = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("members")
-    .select("id, full_name, uni_email, role, active, is_admin, is_finance, auth_user_id, department:departments(name)")
+    .select("id, full_name, uni_email, role, title, active, is_admin, is_finance, auth_user_id, department:departments(name)")
     .order("full_name");
   return (data ?? []).map((m) => ({ ...m, department_name: m.department?.name ?? null }));
 });

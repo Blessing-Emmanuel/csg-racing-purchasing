@@ -52,7 +52,7 @@ function DialogForm({
   );
 }
 
-function RoleFields({ departments, role, departmentId, isFinance }: { departments: Dept[]; role?: string; departmentId?: string | null; isFinance?: boolean }) {
+function RoleFields({ departments, role, departmentId, isFinance, title }: { departments: Dept[]; role?: string; departmentId?: string | null; isFinance?: boolean; title?: string | null }) {
   // Every member row has its own dialog, so ids must be unique per instance.
   const id = useId();
   return (
@@ -79,6 +79,12 @@ function RoleFields({ departments, role, departmentId, isFinance }: { department
             </option>
           ))}
         </select>
+      </div>
+      <div>
+        <label className="lbl" htmlFor={`${id}-title`}>
+          Job title <span className="opt">(optional, e.g. Chassis Lead)</span>
+        </label>
+        <input id={`${id}-title`} name="title" className="inp" defaultValue={title ?? ""} maxLength={40} />
       </div>
       <label className="flex items-center gap-2.5" style={{ minHeight: 44 }}>
         <input type="checkbox" name="is_finance" className="chk" defaultChecked={isFinance} />
@@ -110,6 +116,7 @@ export type MemberForAdmin = {
   department_id: string | null;
   is_finance: boolean;
   is_admin: boolean;
+  title: string | null;
   active: boolean;
   signedUp: boolean;
   backupConfirmed: boolean;
@@ -121,7 +128,7 @@ export function MemberActions({ member, departments, isMe }: { member: MemberFor
     <div className="flex flex-wrap gap-2">
       <DialogForm buttonLabel="Edit" title={`Edit ${member.full_name ?? "member"}`} action={updateMember}>
         <input type="hidden" name="member_id" value={member.id} />
-        <RoleFields departments={departments} role={member.role} departmentId={member.department_id} isFinance={member.is_finance} />
+        <RoleFields departments={departments} role={member.role} departmentId={member.department_id} isFinance={member.is_finance} title={member.title} />
       </DialogForm>
       {!member.signedUp && (
         <DialogForm buttonLabel="Resend invite" title="Send a new invite?" action={resendInvite} submitLabel="Send new invite">

@@ -23,7 +23,7 @@ export default async function SponsorshipPage({ searchParams }: PageProps<"/spon
 
   const season = await getSelectedSeason();
   const supabase = await createClient();
-  const person = "full_name, role, department:departments(name)";
+  const person = "full_name, role, title, department:departments(name)";
   const [{ data: suppliers }, { data: funds }, { data: items }, requests] = await Promise.all([
     supabase.from("suppliers").select("id, name").eq("is_sponsor", true).order("name"),
     supabase
@@ -185,7 +185,7 @@ export default async function SponsorshipPage({ searchParams }: PageProps<"/spon
                     <td className="num">{formatPence(f.amount_pence)}</td>
                     <td>
                       {f.logger?.full_name}
-                      <div className="sub">{f.logger ? roleLabel({ role: f.logger.role, department_name: f.logger.department?.name }) : ""}</div>
+                      <div className="sub">{f.logger ? roleLabel({ role: f.logger.role, department_name: f.logger.department?.name, title: f.logger.title }) : ""}</div>
                     </td>
                     <td>{financeCell(f, "funds")}</td>
                   </tr>
@@ -266,7 +266,7 @@ export default async function SponsorshipPage({ searchParams }: PageProps<"/spon
                     <td className="num">{formatPence(i.team_paid_pence)}</td>
                     <td>
                       {i.logger?.full_name}
-                      <div className="sub">{i.logger ? roleLabel({ role: i.logger.role, department_name: i.logger.department?.name }) : ""}</div>
+                      <div className="sub">{i.logger ? roleLabel({ role: i.logger.role, department_name: i.logger.department?.name, title: i.logger.title }) : ""}</div>
                     </td>
                     <td>{financeCell(i, "item")}</td>
                   </tr>

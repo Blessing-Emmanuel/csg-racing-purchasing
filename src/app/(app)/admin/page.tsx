@@ -42,7 +42,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
 
   let auditQuery = supabase
     .from("audit_log")
-    .select("*, actor:members(full_name, role, department:departments(name))")
+    .select("*, actor:members(full_name, role, title, department:departments(name))")
     .order("id", { ascending: false })
     .limit(limit);
   if (who === "system") auditQuery = auditQuery.is("actor_id", null);
@@ -158,6 +158,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                           role: m.role,
                           department_id: x?.department_id ?? null,
                           is_finance: m.is_finance,
+                          title: m.title,
                           is_admin: m.is_admin,
                           active: m.active,
                           signedUp: !!m.auth_user_id,
@@ -311,7 +312,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                     {a.actor ? (
                       <>
                         {a.actor.full_name}
-                        <div className="sub">{roleLabel({ role: a.actor.role, department_name: a.actor.department?.name })}</div>
+                        <div className="sub">{roleLabel({ role: a.actor.role, department_name: a.actor.department?.name, title: a.actor.title })}</div>
                       </>
                     ) : (
                       <span className="muted">System</span>

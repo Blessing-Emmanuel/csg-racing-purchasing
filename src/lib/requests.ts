@@ -57,7 +57,7 @@ export async function getSeasonRequests(seasonId: string): Promise<RequestRow[]>
     requester_id: r.requester_id!,
     requester_name: r.requester_name ?? "",
     requester_role: r.requester_role ?? "head",
-    requester_role_label: roleLabel({ role: r.requester_role ?? "head", department_name: r.requester_department_name }),
+    requester_role_label: roleLabel({ role: r.requester_role ?? "head", department_name: r.requester_department_name, title: r.requester_title }),
     total_pence: r.total_pence ?? 0,
     budget_amount_pence: r.budget_amount_pence ?? 0,
     sponsor_amount_pence: r.sponsor_amount_pence ?? 0,

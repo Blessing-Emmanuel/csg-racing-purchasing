@@ -29,7 +29,7 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
 
   const { data: claims } = await supabase
     .from("reimbursement_claims")
-    .select("*, claimant:members!reimbursement_claims_claimant_id_fkey(full_name, role, department:departments(name)), department:departments(name)")
+    .select("*, claimant:members!reimbursement_claims_claimant_id_fkey(full_name, role, title, department:departments(name)), department:departments(name)")
     .eq("season_id", season.id)
     .order("created_at", { ascending: false });
 
@@ -47,7 +47,7 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
     selected
       ? supabase
           .from("reviews")
-          .select("*, reviewer:members(full_name, role, department:departments(name))")
+          .select("*, reviewer:members(full_name, role, title, department:departments(name))")
           .eq("claim_id", selected.id)
           .order("created_at")
       : Promise.resolve({ data: [] as never[] }),
@@ -131,7 +131,7 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
               <span className="kicker">Claimed by</span>
               <span>
                 {sel.claimant?.full_name}
-                <span className="sub"> {sel.claimant ? roleLabel({ role: sel.claimant.role, department_name: sel.claimant.department?.name }) : ""}</span>
+                <span className="sub"> {sel.claimant ? roleLabel({ role: sel.claimant.role, department_name: sel.claimant.department?.name, title: sel.claimant.title }) : ""}</span>
               </span>
             </div>
             <div>
@@ -192,7 +192,7 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
                 <div key={r.id} className="ev">
                   <div>
                     <strong>{r.reviewer?.full_name}</strong>{" "}
-                    <span className="muted">({r.reviewer ? roleLabel({ role: r.reviewer.role, department_name: r.reviewer.department?.name }) : ""})</span>{" "}
+                    <span className="muted">({r.reviewer ? roleLabel({ role: r.reviewer.role, department_name: r.reviewer.department?.name, title: r.reviewer.title }) : ""})</span>{" "}
                     {DECISION[r.decision]} <span className="muted">· {formatShortDateTime(r.created_at)}</span>
                     {r.comment && <div className="quote">{r.comment}</div>}
                   </div>
@@ -260,7 +260,7 @@ export default async function ReimbursementsPage({ searchParams }: PageProps<"/r
                   </td>
                   <td>
                     {c.claimant?.full_name}
-                    <div className="sub">{c.claimant ? roleLabel({ role: c.claimant.role, department_name: c.claimant.department?.name }) : ""}</div>
+                    <div className="sub">{c.claimant ? roleLabel({ role: c.claimant.role, department_name: c.claimant.department?.name, title: c.claimant.title }) : ""}</div>
                   </td>
                   <td className="num">{formatPence(c.price_pence)}</td>
                   <td>{c.already_bought && c.bought_on ? formatShortDate(c.bought_on) : "Not yet"}</td>

@@ -58,18 +58,18 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
     await Promise.all([
       supabase
         .from("request_activity")
-        .select("*, actor:members(full_name, role, department:departments(name))")
+        .select("*, actor:members(full_name, role, title, department:departments(name))")
         .eq("request_id", id)
         .order("created_at"),
       supabase
         .from("comments")
-        .select("*, author:members(full_name, role, department:departments(name))")
+        .select("*, author:members(full_name, role, title, department:departments(name))")
         .eq("request_id", id)
         .order("created_at"),
       supabase.from("reviews").select("stage, decision, created_at").eq("request_id", id).order("created_at"),
       supabase
         .from("delivery_proofs")
-        .select("*, uploader:members!delivery_proofs_uploaded_by_fkey(full_name, role, department:departments(name)), confirmer:members!delivery_proofs_confirmed_by_fkey(full_name, role, department:departments(name))")
+        .select("*, uploader:members!delivery_proofs_uploaded_by_fkey(full_name, role, title, department:departments(name)), confirmer:members!delivery_proofs_confirmed_by_fkey(full_name, role, title, department:departments(name))")
         .eq("request_id", id)
         .order("created_at"),
       supabase
@@ -109,7 +109,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
   // Requests priced in another currency show the typed prices and the rate too.
   const currency: Currency = r.currency && isCurrency(r.currency) ? r.currency : "GBP";
   const foreign = currency !== "GBP";
-  const requesterRole = roleLabel({ role: r.requester_role!, department_name: r.requester_department_name });
+  const requesterRole = roleLabel({ role: r.requester_role!, department_name: r.requester_department_name, title: r.requester_title });
 
   const splitNote =
     r.sponsorship === "sponsor_money" && (r.budget_amount_pence ?? 0) > 0
@@ -168,7 +168,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
   ];
 
   // ---------------------------------------------------------------- timeline (activity + comments)
-  type Entry = { at: string; who: { full_name: string | null; role: "team_principal" | "supervisor" | "head"; department: { name: string } | null } | null; text: string; comment?: string | null; pill?: string | null; isComment?: boolean };
+  type Entry = { at: string; who: { full_name: string | null; role: "team_principal" | "supervisor" | "head"; title: string | null; department: { name: string } | null } | null; text: string; comment?: string | null; pill?: string | null; isComment?: boolean };
   const timeline: Entry[] = [
     ...(activity ?? []).map((a) => ({ at: a.created_at, who: a.actor, text: a.message, comment: a.comment, pill: a.pill })),
     ...(comments ?? []).map((c) => ({ at: c.created_at, who: c.author, text: "commented", comment: c.body, isComment: true })),
@@ -361,7 +361,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
                     </span>
                     <div className="flex-1">
                       <strong>{e.who?.full_name ?? "System"}</strong>{" "}
-                      {e.who && <span className="muted">({roleLabel({ role: e.who.role, department_name: e.who.department?.name })})</span>} {e.text}
+                      {e.who && <span className="muted">({roleLabel({ role: e.who.role, department_name: e.who.department?.name, title: e.who.title })})</span>} {e.text}
                       {pill && !e.isComment && (
                         <span className={pill.pill} style={{ marginLeft: 6 }}>
                           {pill.label}

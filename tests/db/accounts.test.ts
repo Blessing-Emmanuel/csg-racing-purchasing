@@ -164,3 +164,15 @@ describe("settings", () => {
     expect(m.display_name).toBeNull();
   });
 });
+
+describe("job titles", () => {
+  it("only the admin sets them, and blank clears them", async () => {
+    await db.as(U.tp);
+    expect(await db.fails("select public.admin_set_member_title($1, 'Chassis Lead')", [U.pt])).toMatch(/Only the admin/);
+    await db.as(U.admin);
+    await db.q("select public.admin_set_member_title($1, '  Chassis Lead ')", [U.pt]);
+    expect((await db.one<{ title: string | null }>("select title from public.members where id = $1", [U.pt])).title).toBe("Chassis Lead");
+    await db.q("select public.admin_set_member_title($1, '')", [U.pt]);
+    expect((await db.one<{ title: string | null }>("select title from public.members where id = $1", [U.pt])).title).toBeNull();
+  });
+});

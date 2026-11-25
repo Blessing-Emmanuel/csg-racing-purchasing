@@ -10,11 +10,12 @@ export type PersonLike = {
   role: RoleInfo["role"];
   department?: { name: string } | null;
   department_name?: string | null;
+  title?: string | null;
 };
 
 export function personRole(p: PersonLike | null | undefined): string {
   if (!p) return "";
-  return roleLabel({ role: p.role, department_name: p.department_name ?? p.department?.name ?? null });
+  return roleLabel({ role: p.role, department_name: p.department_name ?? p.department?.name ?? null, title: p.title });
 }
 
 /** A person's full name, with their role as secondary text underneath. */

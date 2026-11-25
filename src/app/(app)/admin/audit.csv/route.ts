@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
   for (let from = 0; ; from += pageSize) {
     let q = supabase
       .from("audit_log")
-      .select("*, actor:members(full_name, role, department:departments(name))")
+      .select("*, actor:members(full_name, role, title, department:departments(name))")
       .order("id", { ascending: true })
       .range(from, from + pageSize - 1);
     if (who === "system") q = q.is("actor_id", null);
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
         [
           formatDateTime(a.created_at),
           a.actor?.full_name ?? "System",
-          a.actor ? roleLabel({ role: a.actor.role, department_name: a.actor.department?.name }) : "",
+          a.actor ? roleLabel({ role: a.actor.role, department_name: a.actor.department?.name, title: a.actor.title }) : "",
           describeAudit(a),
           auditItem(a),
           a.table_name,

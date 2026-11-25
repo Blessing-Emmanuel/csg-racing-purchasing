@@ -20,7 +20,7 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
     );
   }
 
-  const label = roleLabel({ role: invite.member.role, department_name: invite.member.department?.name });
+  const label = roleLabel({ role: invite.member.role, department_name: invite.member.department?.name, title: invite.member.title });
   return (
     <>
       <SignupForm token={token} uniEmail={invite.member.uni_email} roleLabel={label} />
