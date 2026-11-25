@@ -27,4 +27,7 @@ jobs:
       - name: Overdue proof reminders
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-        run: curl --fail --silent --show-error --retry 2 --retry-delay 20 -H "Authorization: Bearer $CRON_SECRET" "${{ vars.APP_URL }}/api/cron/overdue"
+        run: |
+          curl --fail --silent --show-error --retry 2 --retry-delay 20 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${{ vars.APP_URL }}/api/cron/overdue"
