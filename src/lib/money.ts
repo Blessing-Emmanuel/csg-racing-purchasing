@@ -10,6 +10,8 @@
 export type TotalsInput = {
   items: { quantity: number; unit_price_pence: number | null }[];
   pricesIncludeVat: boolean;
+  /** No UK VAT at all (VAT-free or most orders from abroad). */
+  noVat?: boolean;
   shippingIncluded: boolean;
   shippingPence: number;
   vatRatePercent: number;
@@ -21,6 +23,7 @@ export function calcTotals(t: TotalsInput): Totals {
   const subtotal = t.items.reduce((sum, i) => sum + i.quantity * (i.unit_price_pence ?? 0), 0);
   const shipping = t.shippingIncluded ? 0 : t.shippingPence;
   // VAT: worked backwards when prices already include it, otherwise added on top.
+  if (t.noVat) return { subtotal, vat: 0, shipping, total: subtotal + shipping };
   const vat = t.pricesIncludeVat
     ? Math.round((subtotal * t.vatRatePercent) / (100 + t.vatRatePercent))
     : Math.round((subtotal * t.vatRatePercent) / 100);

@@ -84,7 +84,7 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
             <span>{plural(r.item_count, "item")}</span>
             <span>{keyDate}</span>
             {r.submitted_at && <span>Submitted {formatShortDate(londonDay(r.submitted_at))}</span>}
-            {r.sponsorship === "sponsor_money" && <span>Sponsor money</span>}
+            {r.sponsorship === "sponsor_money" && <span>Store credit</span>}
             {extraMeta?.map((m) => <span key={m}>{m}</span>)}
           </div>
         </div>

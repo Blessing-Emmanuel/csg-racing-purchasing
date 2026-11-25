@@ -3,6 +3,8 @@
  * component so server pages can use them too.
  */
 
+import type { Currency } from "@/lib/fx";
+
 // ------------------------------------------------------------------ types
 
 export type ItemForm = {
@@ -26,6 +28,8 @@ export type DraftForm = {
   department_id: string;
   supplier_name: string;
   prices_include_vat: boolean;
+  /** No UK VAT at all. Set automatically for other currencies. */
+  no_vat: boolean;
   shipping_included: boolean;
   shipping: string;
   needed_by: string;
@@ -35,6 +39,11 @@ export type DraftForm = {
   notes: string;
   sponsorship: Sponsorship;
   sponsor_full_value: string;
+  /** Prices and shipping are typed in this currency; totals are in pounds. */
+  currency: Currency;
+  /** Pounds for one unit of the currency (1 for pounds), and the rate's date. */
+  exchange_rate: number;
+  rate_date: string | null;
   items: ItemForm[];
   attachments: { id: string; file_name: string; storage_path: string }[];
 };
@@ -50,6 +59,8 @@ export type FormContext = {
     sponsorLeft: number | null;
   }[];
   deptRemaining: Record<string, number | null>;
+  /** The team's whole remaining budget, for departments without their own. */
+  teamRemaining: number | null;
   vatRate: number;
   atRiskDays: number;
   today: string;
@@ -79,6 +90,7 @@ export function emptyDraft(departmentId: string | null): DraftForm {
     department_id: departmentId ?? "",
     supplier_name: "",
     prices_include_vat: false,
+    no_vat: false,
     shipping_included: true,
     shipping: "",
     needed_by: "",
@@ -88,6 +100,9 @@ export function emptyDraft(departmentId: string | null): DraftForm {
     notes: "",
     sponsorship: "none",
     sponsor_full_value: "",
+    currency: "GBP",
+    exchange_rate: 1,
+    rate_date: null,
     items: [newItem()],
     attachments: [],
   };

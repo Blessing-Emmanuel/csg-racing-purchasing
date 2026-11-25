@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { addAttachment, deleteDraftAndLeave, removeAttachment, saveDraft } from "./actions";
+import { addAttachment, deleteDraftAndLeave, fetchRate, removeAttachment, saveDraft } from "./actions";
+import { CURRENCIES, CURRENCY_LABEL, CURRENCY_SYMBOL, formatMoney, isCurrency } from "@/lib/fx";
 import { logFullSponsorship, submitRequest } from "./submit-actions";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { calcTotals, sponsorSplit } from "@/lib/money";
@@ -21,6 +22,7 @@ function missingFields(f: DraftForm): string[] {
   f.items.forEach((it, i) => {
     const n = `item ${i + 1}`;
     if (!it.name.trim()) missing.push(`a name for ${n}`);
+    if (!it.part_number.trim()) missing.push(`a part number for ${n}`);
     if (!/^\d+$/.test(it.quantity.trim()) || Number(it.quantity) < 1) missing.push(`a quantity of at least 1 for ${n}`);
     if (parsePounds(it.unit_price) === null) missing.push(`a unit price for ${n}`);
   });
@@ -61,6 +63,22 @@ export function RequestForm({
   const lastSaved = useRef(JSON.stringify(initial));
 
   const set = <K extends keyof DraftForm>(key: K, value: DraftForm[K]) => setForm((f) => ({ ...f, [key]: value }));
+
+  // Picking a currency fetches today's rate (on the server) so the form can
+  // show pounds. Saving stores the rate too.
+  const [rateError, setRateError] = useState<string | null>(null);
+  const changeCurrency = (value: string) => {
+    if (!isCurrency(value)) return;
+    // Orders from abroad usually have no UK VAT (it's charged with duty on
+    // delivery instead), so other currencies switch to No VAT. It can be changed.
+    setForm((f) => ({ ...f, currency: value, exchange_rate: value === "GBP" ? 1 : f.exchange_rate, no_vat: value !== "GBP" ? true : f.no_vat }));
+    setRateError(null);
+    if (value === "GBP") return;
+    void fetchRate(value).then((fx) => {
+      if (fx) setForm((f) => (f.currency === value ? { ...f, exchange_rate: fx.rate, rate_date: fx.date } : f));
+      else setRateError("Couldn't get today's exchange rate. Check your connection and pick the currency again.");
+    });
+  };
   const setItem = (key: string, patch: Partial<ItemForm>) =>
     setForm((f) => ({ ...f, items: f.items.map((it) => (it.key === key ? { ...it, ...patch } : it)) }));
 
@@ -119,14 +137,22 @@ export function RequestForm({
 
   const supplier = ctx.suppliers.find((s) => s.name.toLowerCase() === form.supplier_name.trim().toLowerCase()) ?? null;
   const department = ctx.departments.find((d) => d.id === form.department_id) ?? null;
+  // Amounts are typed in the request's currency; everything totals in pounds.
+  const foreign = form.currency !== "GBP";
+  const symbol = CURRENCY_SYMBOL[form.currency];
+  const toPence = (typed: string) => {
+    const minor = parsePounds(typed);
+    return minor === null ? null : Math.round(minor * form.exchange_rate);
+  };
   const totals = calcTotals({
     items: form.items.map((it) => ({
       quantity: /^\d+$/.test(it.quantity.trim()) ? Number(it.quantity) : 0,
-      unit_price_pence: parsePounds(it.unit_price),
+      unit_price_pence: toPence(it.unit_price),
     })),
     pricesIncludeVat: form.prices_include_vat,
+    noVat: form.no_vat,
     shippingIncluded: form.shipping_included,
-    shippingPence: parsePounds(form.shipping) ?? 0,
+    shippingPence: toPence(form.shipping) ?? 0,
     vatRatePercent: ctx.vatRate,
   });
   const canUseSponsorMoney = !!supplier?.is_sponsor && supplier.sponsorLeft != null && supplier.sponsorLeft > 0;
@@ -334,22 +360,37 @@ export function RequestForm({
             </p>
 
             <div className="flex flex-wrap gap-5">
+              <div className="flex flex-col gap-1.5" style={{ width: 200 }}>
+                <label className="lbl" style={{ margin: 0 }} htmlFor="cur">
+                  Currency
+                </label>
+                <select id="cur" className="inp" value={form.currency} onChange={(e) => changeCurrency(e.target.value)}>
+                  {CURRENCIES.map((c) => (
+                    <option key={c} value={c}>
+                      {CURRENCY_LABEL[c]}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <div className="flex flex-col gap-1.5">
                 <span className="lbl" style={{ margin: 0 }} id="vat-l">
                   Prices
                 </span>
                 <div className="seg" role="group" aria-labelledby="vat-l">
-                  <button type="button" aria-pressed={form.prices_include_vat} onClick={() => set("prices_include_vat", true)}>
+                  <button type="button" aria-pressed={!form.no_vat && form.prices_include_vat} onClick={() => setForm((f) => ({ ...f, no_vat: false, prices_include_vat: true }))}>
                     Include VAT
                   </button>
-                  <button type="button" aria-pressed={!form.prices_include_vat} onClick={() => set("prices_include_vat", false)}>
+                  <button type="button" aria-pressed={!form.no_vat && !form.prices_include_vat} onClick={() => setForm((f) => ({ ...f, no_vat: false, prices_include_vat: false }))}>
                     Exclude VAT
+                  </button>
+                  <button type="button" aria-pressed={form.no_vat} onClick={() => setForm((f) => ({ ...f, no_vat: true }))}>
+                    No VAT
                   </button>
                 </div>
               </div>
               <div className="flex flex-col gap-1.5">
                 <span className="lbl" style={{ margin: 0 }} id="ship-l">
-                  Shipping
+                  Shipping and duty
                 </span>
                 <div className="seg" role="group" aria-labelledby="ship-l">
                   <button type="button" aria-pressed={form.shipping_included} onClick={() => set("shipping_included", true)}>
@@ -363,15 +404,23 @@ export function RequestForm({
               {!form.shipping_included && (
                 <div style={{ width: 180 }}>
                   <label className="lbl" htmlFor="shipcost">
-                    Shipping cost
+                    Shipping and duty
                   </label>
-                  <input id="shipcost" className="inp" inputMode="decimal" placeholder="£" value={form.shipping} onChange={(e) => set("shipping", e.target.value)} />
+                  <input id="shipcost" className="inp" inputMode="decimal" placeholder={symbol} value={form.shipping} onChange={(e) => set("shipping", e.target.value)} />
                 </div>
               )}
             </div>
+            {foreign && (
+              <p className="note">
+                {rateError ??
+                  `Type prices in ${form.currency}. Totals are worked out in pounds at 1 ${form.currency} = £${form.exchange_rate.toFixed(4)} (today's European Central Bank rate). The rate is locked when you submit and updated when it's ordered. Orders from abroad usually have no UK VAT, so put any import VAT and duty in Shipping and duty.`}
+              </p>
+            )}
 
             {form.items.map((it, i) => {
-              const lineTotal = (/^\d+$/.test(it.quantity.trim()) ? Number(it.quantity) : 0) * (parsePounds(it.unit_price) ?? 0);
+              const qty = /^\d+$/.test(it.quantity.trim()) ? Number(it.quantity) : 0;
+              const lineTyped = qty * (parsePounds(it.unit_price) ?? 0); // in the request's currency, minor units
+              const lineTotal = foreign ? `${formatMoney(lineTyped / 100, form.currency)} ≈ ${formatPence(Math.round(lineTyped * form.exchange_rate))}` : formatPence(lineTyped);
               const p = `i${i}`;
               return (
                 <div key={it.key} className="item-box">
@@ -397,7 +446,7 @@ export function RequestForm({
                     </div>
                     <div>
                       <label className="lbl" htmlFor={`${p}p`}>
-                        Part number <span className="opt">(optional)</span>
+                        Part number <span className="req">*</span>
                       </label>
                       <input id={`${p}p`} className="inp" value={it.part_number} onChange={(e) => setItem(it.key, { part_number: e.target.value })} />
                     </div>
@@ -429,13 +478,13 @@ export function RequestForm({
                       <label className="lbl" htmlFor={`${p}u`}>
                         Unit price <span className="req">*</span>
                       </label>
-                      <input id={`${p}u`} className="inp" inputMode="decimal" placeholder="£" value={it.unit_price} onChange={(e) => setItem(it.key, { unit_price: e.target.value })} />
+                      <input id={`${p}u`} className="inp" inputMode="decimal" placeholder={symbol} value={it.unit_price} onChange={(e) => setItem(it.key, { unit_price: e.target.value })} />
                     </div>
                     <div>
                       <label className="lbl" htmlFor={`${p}t`}>
                         Line total
                       </label>
-                      <input id={`${p}t`} className="inp" value={formatPence(lineTotal)} disabled />
+                      <input id={`${p}t`} className="inp" value={lineTotal} disabled />
                     </div>
                   </div>
                 </div>
@@ -491,9 +540,9 @@ export function RequestForm({
               {(
                 [
                   ["none", "None"],
-                  ["partial", "Partial (discount)"],
-                  ["full", "Fully sponsored"],
-                  ["sponsor_money", "Pay with sponsor money"],
+                  ["partial", "Discount"],
+                  ["full", "Free items"],
+                  ["sponsor_money", "Pay with store credit"],
                 ] as const
               ).map(([value, label]) => (
                 <label key={value} className="radio">
@@ -514,9 +563,24 @@ export function RequestForm({
                 <div className="grid-form">
                   <div>
                     <label className="lbl" htmlFor="spn">
-                      Sponsor
+                      Sponsor <span className="req">*</span>
                     </label>
-                    <input id="spn" className="inp" value={form.supplier_name || "Fill in the supplier above"} disabled />
+                    {/* Pick from the sponsors; it sets the supplier above too. */}
+                    <select
+                      id="spn"
+                      className="inp"
+                      value={supplier?.is_sponsor ? supplier.name : ""}
+                      onChange={(e) => onSupplierChange(e.target.value)}
+                    >
+                      <option value="">Pick a sponsor</option>
+                      {ctx.suppliers
+                        .filter((s) => s.is_sponsor)
+                        .map((s) => (
+                          <option key={s.id} value={s.name}>
+                            {s.name}
+                          </option>
+                        ))}
+                    </select>
                   </div>
                   {form.sponsorship === "partial" ? (
                     <div>
@@ -543,7 +607,7 @@ export function RequestForm({
                 </div>
                 <p className="muted" style={{ fontSize: 14 }}>
                   {isFull
-                    ? "Fully sponsored items skip approval and go straight to the Sponsorship log. The Operations Head is notified."
+                    ? "Free items skip approval and go straight to the Sponsorship log. The Operations Head is notified."
                     : `Enter the items at the discounted price the team pays. It still needs both approvals.${supplier?.default_discount_percent ? ` ${supplier.name}'s usual discount is ${supplier.default_discount_percent}%.` : ""}`}
                 </p>
               </>
@@ -567,7 +631,7 @@ export function RequestForm({
             )}
             {!canUseSponsorMoney && form.sponsorship !== "sponsor_money" && (
               <p className="muted" style={{ fontSize: 13 }}>
-                Pay with sponsor money is only offered when the supplier is a sponsor with money left.
+                Pay with store credit is only offered when the supplier is a sponsor with store credit left.
               </p>
             )}
           </section>
@@ -652,25 +716,44 @@ export function RequestForm({
           <h2 id="sum-h" style={{ fontWeight: 600, fontSize: 17 }}>
             Summary
           </h2>
-          <SummaryRow label={`Items (${form.items.length})${form.prices_include_vat ? " inc VAT" : ""}`} value={formatPence(totals.subtotal)} />
-          <SummaryRow label={`VAT (${ctx.vatRate}%)${form.prices_include_vat ? " included" : ""}`} value={formatPence(totals.vat)} />
-          <SummaryRow label="Shipping" value={form.shipping_included ? "Included" : formatPence(totals.shipping)} />
+          <SummaryRow label={`Items (${form.items.length})${!form.no_vat && form.prices_include_vat ? " inc VAT" : ""}`} value={formatPence(totals.subtotal)} />
+          <SummaryRow
+            label={form.no_vat ? "VAT" : `VAT (${ctx.vatRate}%)${form.prices_include_vat ? " included" : ""}`}
+            value={form.no_vat ? "None" : formatPence(totals.vat)}
+          />
+          <SummaryRow label="Shipping and duty" value={form.shipping_included ? "Included" : formatPence(totals.shipping)} />
           <div className="flex justify-between gap-3" style={{ paddingTop: 12, borderTop: "1px solid var(--border)", fontWeight: 700, fontSize: 17 }}>
-            <span>Total</span>
+            <span>Total{foreign ? " in pounds" : ""}</span>
             <span>{formatPence(totals.total)}</span>
           </div>
           {isFull && <SummaryRow label="Team pays" value="£0.00" />}
           {split && (
             <>
-              <SummaryRow label="From sponsor money" value={formatPence(split.sponsor)} />
+              <SummaryRow label="From store credit" value={formatPence(split.sponsor)} />
               <SummaryRow label="From department budget" value={formatPence(split.budget)} />
             </>
           )}
+          {split && supplier && (
+            // Paying with store credit: how much of this sponsor's credit is left.
+            <div className="note flex flex-col gap-1">
+              <span style={{ fontWeight: 600 }}>Remaining store credit from {supplier.name}</span>
+              <span className="muted">
+                {formatPence(supplier.sponsorLeft ?? 0)} left now · {formatPence((supplier.sponsorLeft ?? 0) - split.sponsor)} after this
+              </span>
+            </div>
+          )}
           {department && (
             <div className="note flex flex-col gap-1">
-              <span style={{ fontWeight: 600 }}>{department.name} budget</span>
+              <span style={{ fontWeight: 600 }}>{deptRemaining == null ? "Remaining total budget" : `${department.name} budget`}</span>
               {deptRemaining == null ? (
-                <span className="muted">No budget set for this department</span>
+                // No department budget: show the team's whole remaining budget instead.
+                ctx.teamRemaining == null ? (
+                  <span className="muted">No budget set</span>
+                ) : (
+                  <span className="muted">
+                    {formatPence(ctx.teamRemaining)} left now · {formatPence(ctx.teamRemaining - budgetPart)} after this
+                  </span>
+                )
               ) : (
                 <span className="muted">
                   {formatPence(deptRemaining)} left now · {formatPence(deptRemaining - budgetPart)} after this
@@ -704,7 +787,7 @@ export function RequestForm({
           )}
           <p className="muted" style={{ fontSize: 14, lineHeight: 1.45 }}>
             {isFull
-              ? "Fully sponsored items don't need approval. They're logged on the Sponsorship page."
+              ? "Free items don't need approval. They're logged on the Sponsorship page."
               : "Goes to Team Principal Approval first, then Supervisor Approval. Once submitted it can be cancelled, but not deleted."}
           </p>
         </aside>

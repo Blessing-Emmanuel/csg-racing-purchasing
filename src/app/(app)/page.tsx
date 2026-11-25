@@ -7,7 +7,7 @@ import { getSeasonRequests } from "@/lib/requests";
 import { remaining, summariseMoney } from "@/lib/money";
 import { formatPence, formatShortDate, londonDay, londonToday } from "@/lib/format";
 import { sortByUrgency } from "@/lib/urgency";
-import { InfoTip, Notice } from "@/components/ui";
+import { InfoTip, Notice, StatCard } from "@/components/ui";
 import { DraftsTable } from "./DraftsTable";
 import { ActiveRequestsTable } from "./ActiveRequestsTable";
 import { AutoSubmit } from "@/components/AutoSubmit";
@@ -81,7 +81,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <p style={{ fontSize: 19, fontWeight: 500, color: "var(--text)", marginBottom: 10 }}>Welcome back {me.display_name}</p>
+          <p style={{ fontSize: 19, fontWeight: 500, fontStyle: "italic", color: "var(--text)", marginBottom: 10 }}>Welcome back {me.display_name}</p>
           <h1 className="page-title">
             Dashboard
           </h1>
@@ -161,7 +161,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
               </span>
               <strong style={{ fontSize: 18 }}>{money.budget == null ? "Not set" : formatPence(money.budget)}</strong>
               <InfoTip label="About the budget">
-                How much money we have
+                {/* The team total includes sponsor money; a single department's budget doesn't. */}
+                {moneyDept ? "Total money for the season" : "Total money for the season, including sponsor store credit and cash"}
               </InfoTip>
             </span>
             <form method="get" className="flex items-center gap-2">
@@ -182,14 +183,14 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
         </div>
         {/* Current balance = budget − spent. Nothing comes off until it's bought. */}
         <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
-          <MoneyCard
+          <StatCard
             label="Current balance"
             highlight
             value={left == null ? "—" : formatPence(left)}
             info="How much money we have left"
           />
-          <MoneyCard label="Spent" value={formatPence(money.spent)} info="How much money we have spent" />
-          <MoneyCard label="Approved" value={formatPence(money.committed)} info="How much has been approved but not bought yet" />
+          <StatCard label="Spent" value={formatPence(money.spent)} info="How much money we have spent" />
+          <StatCard label="Approved" value={formatPence(money.committed)} info="How much money has been approved but not spent yet" />
         </div>
       </section>
 
@@ -290,18 +291,5 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
         </section>
       )}
     </>
-  );
-}
-
-/** One money figure, with an ⓘ in the top-right corner that explains it. */
-function MoneyCard({ label, value, info, highlight }: { label: string; value: string; info: string; highlight?: boolean }) {
-  return (
-    <div className="card flex flex-col gap-1.5" style={{ padding: 16, borderColor: highlight ? "var(--primary)" : undefined }}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="kicker">{label}</span>
-        <InfoTip label={`About ${label.toLowerCase()}`}>{info}</InfoTip>
-      </div>
-      <span style={{ fontWeight: 700, fontSize: 25 }}>{value}</span>
-    </div>
   );
 }

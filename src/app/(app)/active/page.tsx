@@ -5,7 +5,7 @@ import { getSelectedSeason } from "@/lib/season";
 import { getDepartments, getSettings } from "@/lib/settings";
 import { getSeasonRequests } from "@/lib/requests";
 import { londonToday } from "@/lib/format";
-import { sortByUrgency } from "@/lib/urgency";
+import { SORTS, isSortKey, sortRequests } from "@/lib/sort-requests";
 import { ACTIVE_STATUSES, STATUS, type DisplayStatus } from "@/lib/status";
 import { PageHeader } from "@/components/ui";
 import { AutoSubmit } from "@/components/AutoSubmit";
@@ -24,7 +24,7 @@ const FILTER_STATUSES: DisplayStatus[] = [
   "return_requested",
 ];
 
-/** Every active request this season, most urgent first, with filters. */
+/** Every active request this season, newest first by default, with filters and sorting. */
 export default async function ActiveRequestsPage({ searchParams }: PageProps<"/active">) {
   const me = await requireMember();
   const params = await searchParams;
@@ -32,6 +32,8 @@ export default async function ActiveRequestsPage({ searchParams }: PageProps<"/a
   const fDept = str("dept");
   const fStatus = str("status");
   const onlyMine = str("mine") === "1";
+  // Newest first unless another order is picked.
+  const sort = isSortKey(str("sort")) ? (str("sort") as keyof typeof SORTS) : "newest";
 
   const [season, departments, settings] = await Promise.all([getSelectedSeason(), getDepartments(), getSettings()]);
   const today = londonToday();
@@ -45,7 +47,7 @@ export default async function ActiveRequestsPage({ searchParams }: PageProps<"/a
       (!fStatus || r.display_status === fStatus) &&
       (!onlyMine || r.requester_id === me.id),
   );
-  const sorted = sortByUrgency(active, today, settings.at_risk_days);
+  const sorted = sortRequests(active, sort, today, settings.at_risk_days);
   const filtered = Boolean(fDept || fStatus || onlyMine);
 
   return (
@@ -72,6 +74,16 @@ export default async function ActiveRequestsPage({ searchParams }: PageProps<"/a
             {FILTER_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {STATUS[s].label}
+              </option>
+            ))}
+          </select>
+          <label htmlFor="f-sort" className="muted" style={{ fontSize: 14, marginLeft: 8 }}>
+            Sort by
+          </label>
+          <select id="f-sort" name="sort" className="inp" defaultValue={sort} style={{ width: 180 }}>
+            {Object.entries(SORTS).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
               </option>
             ))}
           </select>

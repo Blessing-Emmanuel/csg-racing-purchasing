@@ -39,8 +39,9 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
   };
 
   return (
-    <>
-      <PageHeader title="Calendar" subtitle="Order-by dates, needed-by dates and expected arrivals for active requests">
+    // The month view fills exactly one screen (see .cal-fit), so the page doesn't scroll.
+    <div className={`flex flex-col gap-6 ${view === "month" ? "cal-fit" : ""}`}>
+      <PageHeader title="Calendar">
         <div className="seg" role="group" aria-label="View">
           <Link href={link({ view: "month" })} className={view === "month" ? "on" : undefined} aria-current={view === "month" ? "page" : undefined}>
             Month
@@ -95,7 +96,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
       </div>
 
       {view === "month" ? (
-        <div className="card" style={{ overflowX: "auto" }}>
+        <div className="card cal-card" style={{ overflowX: "auto" }}>
           <div className="cal" style={{ minWidth: 760 }}>
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
               <div key={d} className="dow">
@@ -154,6 +155,6 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
           </table>
         </div>
       )}
-    </>
+    </div>
   );
 }

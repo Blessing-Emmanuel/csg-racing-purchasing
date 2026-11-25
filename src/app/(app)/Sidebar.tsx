@@ -30,6 +30,8 @@ export type SidebarProps = {
   /** The sidebar link the walkthrough is pointing at, if it's open. */
   highlight?: string | null;
   onTakeTour: () => void;
+  /** Hides the sidebar (AppShell shows a button to bring it back). */
+  onClose: () => void;
 };
 
 /** Is `href` the page we're on (or a page under it)? */
@@ -72,10 +74,18 @@ export function Sidebar(props: SidebarProps) {
   return (
     <nav aria-label="Main" className="app-nav">
       <div className="flex flex-col gap-2 px-3">
+        {/* Menu button on top (closes the sidebar), with a gap before the logo. */}
+        <button type="button" className="nav-toggle" style={{ marginLeft: -8, marginBottom: 14 }} aria-label="Close sidebar" title="Close sidebar" onClick={props.onClose}>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+        </button>
         <Link href="/" aria-label="Dashboard" style={{ display: "block", width: 150 }}>
           <Logo width={150} />
         </Link>
-        <span className="muted" style={{ fontSize: 13 }}>
+        <span className="muted" style={{ fontSize: 13, marginTop: -6 }}>
           Purchasing
         </span>
         {/* The main action, as a button rather than a nav link. */}

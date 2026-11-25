@@ -27,6 +27,19 @@ describe("calcTotals", () => {
     expect(t).toEqual({ subtotal: 12000, vat: 2000, shipping: 0, total: 12000 });
   });
 
+  it("adds no VAT when the request has none", () => {
+    expect(
+      calcTotals({
+        items: [{ quantity: 2, unit_price_pence: 5000 }],
+        pricesIncludeVat: false,
+        noVat: true,
+        shippingIncluded: false,
+        shippingPence: 1500,
+        vatRatePercent: 20,
+      }),
+    ).toEqual({ subtotal: 10000, vat: 0, shipping: 1500, total: 11500 });
+  });
+
   it("treats a blank price as zero", () => {
     expect(
       calcTotals({ items: [{ quantity: 3, unit_price_pence: null }], pricesIncludeVat: false, shippingIncluded: true, shippingPence: 0, vatRatePercent: 20 })

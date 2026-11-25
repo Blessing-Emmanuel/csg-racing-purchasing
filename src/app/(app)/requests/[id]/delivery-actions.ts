@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { notifyOrdered, notifyProofUploaded, notifyReturnRequested } from "@/lib/notify";
 import { field, type FormState } from "@/lib/form";
 import { parsePounds } from "@/lib/format";
+import { refreshRate } from "@/lib/request-rate";
 
 function done(id: string, message: string): FormState {
   revalidatePath(`/requests/${id}`);
@@ -17,6 +18,9 @@ export async function markOrdered(_prev: FormState, formData: FormData): Promise
   await requireMember();
   const id = field(formData, "request_id");
   const supabase = await createClient();
+  // Foreign-currency orders take the rate on the day the money is spent.
+  const rateError = await refreshRate(supabase, id);
+  if (rateError) return { error: rateError };
   const { error } = await supabase.rpc("mark_ordered", {
     p_request_id: id,
     p_expected_arrival: field(formData, "expected_arrival"),

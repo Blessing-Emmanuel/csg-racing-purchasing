@@ -21,6 +21,7 @@ import { displayStatus, STATUS } from "@/lib/status";
 import { Notice } from "@/components/ui";
 import { CommentForm, RequesterPanel, ReviewPanel, UrgentToggle } from "./panels";
 import { DeliveryPanel } from "./delivery";
+import { formatMoney, isCurrency, type Currency } from "@/lib/fx";
 
 export const metadata: Metadata = { title: "Request" };
 
@@ -31,9 +32,9 @@ const NOTICES: Record<string, string> = {
 
 const SPONSORSHIP_LABEL: Record<string, string> = {
   none: "None",
-  partial: "Partial (discount)",
-  full: "Fully sponsored",
-  sponsor_money: "Paid with sponsor money",
+  partial: "Discount",
+  full: "Free items",
+  sponsor_money: "Paid with store credit",
 };
 
 type Step = { label: string; detail: string; state: "done" | "now" | "later" | "stopped" };
@@ -105,6 +106,9 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
       );
   const ob = orderBy(r.needed_by, r.lead_time_days);
   const items = [...(r.items ?? [])].sort((a, b) => a.position - b.position);
+  // Requests priced in another currency show the typed prices and the rate too.
+  const currency: Currency = r.currency && isCurrency(r.currency) ? r.currency : "GBP";
+  const foreign = currency !== "GBP";
   const requesterRole = roleLabel({ role: r.requester_role!, department_name: r.requester_department_name });
 
   const splitNote =
@@ -231,7 +235,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
                     <th>Manufacturer</th>
                     <th>From</th>
                     <th className="num">Qty</th>
-                    <th className="num">Unit ({r.prices_include_vat ? "inc" : "ex"} VAT)</th>
+                    <th className="num">Unit ({r.no_vat ? "no" : r.prices_include_vat ? "inc" : "ex"} VAT)</th>
                     <th className="num">Total</th>
                   </tr>
                 </thead>
@@ -252,7 +256,10 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
                       <td>{it.manufacturer || <span className="muted">—</span>}</td>
                       <td>{it.shipped_from || <span className="muted">—</span>}</td>
                       <td className="num">{it.quantity}</td>
-                      <td className="num">{it.unit_price_pence == null ? "—" : formatPence(it.unit_price_pence)}</td>
+                      <td className="num">
+                        {it.unit_price_pence == null ? "—" : formatPence(it.unit_price_pence)}
+                        {foreign && it.unit_price_original != null && <div className="sub">{formatMoney(Number(it.unit_price_original), currency)}</div>}
+                      </td>
                       <td className="num">{formatPence(it.quantity * (it.unit_price_pence ?? 0))}</td>
                     </tr>
                   ))}
@@ -261,10 +268,15 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
             </div>
             <div className="flex flex-col items-end gap-1.5" style={{ padding: "16px 20px" }}>
               <span className="muted">
-                VAT ({Number(r.vat_rate_percent)}%) {formatPence(r.vat_pence)}
-                {r.prices_include_vat ? " included" : ""} ·{" "}
-                {r.shipping_included ? "Shipping included" : `Shipping ${formatPence(r.shipping_pence)}`}
+                {r.no_vat ? "No VAT" : `VAT (${Number(r.vat_rate_percent)}%) ${formatPence(r.vat_pence)}${r.prices_include_vat ? " included" : ""}`} ·{" "}
+                {r.shipping_included ? "Shipping and duty included" : `Shipping and duty ${formatPence(r.shipping_pence)}`}
               </span>
+              {foreign && (
+                <span className="muted" style={{ fontSize: 14 }}>
+                  Priced in {currency} · 1 {currency} = £{Number(r.exchange_rate).toFixed(4)}
+                  {r.rate_date ? ` (rate from ${formatShortDate(r.rate_date)})` : ""}
+                </span>
+              )}
               <span style={{ fontWeight: 700, fontSize: 17 }}>Total {formatPence(r.total_pence)}</span>
               {r.sponsorship === "sponsor_money" && (
                 <span className="muted" style={{ fontSize: 14 }}>

@@ -20,7 +20,7 @@ export default async function NewRequestPage({ searchParams }: PageProps<"/reque
   const params = await searchParams;
   const ctx = await loadFormContext(me, null);
   const initial = emptyDraft(me.department_id);
-  // The Sponsorship page's "Log sponsored items" button starts a fully sponsored request.
+  // The Sponsorship page's "Log free items" button starts a free-items (fully sponsored) request.
   if (params.sponsorship === "full") initial.sponsorship = "full";
   return <RequestForm initial={initial} ctx={ctx} status="draft" refCode={null} fromToBuy={0} />;
 }

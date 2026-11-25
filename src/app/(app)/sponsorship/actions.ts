@@ -17,10 +17,12 @@ export async function logSponsorMoney(_prev: FormState, formData: FormData): Pro
     p_supplier_id: supplierId,
     p_amount_pence: amount,
     p_notes: field(formData, "notes"),
+    p_kind: field(formData, "kind") === "cash" ? "cash" : "credit",
   });
   if (error || !ref) return { error: error?.message ?? "Couldn't log it." };
   const { data: s } = await supabase.from("suppliers").select("name").eq("id", supplierId).single();
-  await notifySponsorshipLogged(`${ref} · ${formatPence(amount)} sponsor money from ${s?.name ?? "a sponsor"}`);
+  const what = field(formData, "kind") === "cash" ? "cash" : "store credit";
+  await notifySponsorshipLogged(`${ref} · ${formatPence(amount)} ${what} from ${s?.name ?? "a sponsor"}`);
   revalidatePath("/", "layout");
   return { message: `Logged as ${ref}. The finance lead has been emailed.` };
 }
@@ -32,4 +34,16 @@ export async function acknowledge(_prev: FormState, formData: FormData): Promise
   if (error) return { error: error.message };
   revalidatePath("/sponsorship");
   return { message: "Acknowledged." };
+}
+
+/** "Add new sponsor": finds or creates the supplier and marks it as a sponsor. */
+export async function addSponsor(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireMember();
+  const name = field(formData, "name");
+  if (!name) return { error: "Enter the sponsor's name" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_sponsor", { p_name: name });
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout");
+  return { message: `${name} added as a sponsor` };
 }

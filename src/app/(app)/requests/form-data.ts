@@ -6,6 +6,7 @@ import { remaining, summariseMoney } from "@/lib/money";
 import { londonToday, penceToInput } from "@/lib/format";
 import type { CurrentMember } from "@/lib/auth";
 import type { DraftForm, FormContext } from "./draft";
+import { isCurrency } from "@/lib/fx";
 
 /**
  * Everything the request form needs: departments, suppliers (with what each
@@ -16,13 +17,14 @@ export async function loadFormContext(me: CurrentMember, requestId: string | nul
   const supabase = await createClient();
   const [season, departments, settings] = await Promise.all([getCurrentSeason(), getDepartments(), getSettings()]);
 
-  const [{ data: suppliers }, { data: seasonRequests }, { data: budgets }] = await Promise.all([
+  const [{ data: suppliers }, { data: seasonRequests }, { data: budgets }, { data: funds }] = await Promise.all([
     supabase.from("suppliers").select("id, name, is_sponsor, default_sponsorship, default_discount_percent").order("name"),
     supabase
       .from("requests")
       .select("id, status, department_id, total_pence, budget_amount_pence, refund_pence")
       .eq("season_id", season.id),
     supabase.from("budgets").select("department_id, amount_pence").eq("season_id", season.id),
+    supabase.from("sponsor_funds").select("amount_pence").eq("season_id", season.id),
   ]);
 
   // What each sponsor has left, not counting this request.
@@ -50,8 +52,16 @@ export async function loadFormContext(me: CurrentMember, requestId: string | nul
     );
   }
 
+  // The team's current balance (all budgets plus sponsor money, minus what's
+  // been spent), not counting this request. Shown for departments with no
+  // budget of their own.
+  const allBudgets = (budgets ?? []).reduce((n, b) => n + b.amount_pence, 0);
+  const sponsorMoney = (funds ?? []).reduce((n, f) => n + f.amount_pence, 0);
+  const teamRemaining = remaining(summariseMoney(others, { departmentId: null, departmentBudget: null, allBudgets, sponsorMoney }));
+
   return {
     departments,
+    teamRemaining,
     suppliers: (suppliers ?? []).map((s) => ({
       ...s,
       default_discount_percent: s.default_discount_percent == null ? null : Number(s.default_discount_percent),
@@ -88,8 +98,10 @@ export async function loadDraft(requestId: string): Promise<(DraftForm & { reque
     department_id: r.department_id ?? "",
     supplier_name: r.supplier?.name ?? "",
     prices_include_vat: r.prices_include_vat,
+    no_vat: r.no_vat,
     shipping_included: r.shipping_included,
-    shipping: r.shipping_included ? "" : penceToInput(r.shipping_pence),
+    // Amounts go back into the form as typed, in the request's currency.
+    shipping: r.shipping_included ? "" : r.shipping_original != null ? Number(r.shipping_original).toFixed(2) : penceToInput(r.shipping_pence),
     needed_by: r.needed_by ?? "",
     lead_time_days: r.lead_time_days == null ? "" : String(r.lead_time_days),
     expected_arrival: r.expected_arrival ?? "",
@@ -97,6 +109,9 @@ export async function loadDraft(requestId: string): Promise<(DraftForm & { reque
     notes: r.notes,
     sponsorship: r.sponsorship,
     sponsor_full_value: penceToInput(r.sponsor_full_value_pence),
+    currency: isCurrency(r.currency) ? r.currency : "GBP",
+    exchange_rate: Number(r.exchange_rate),
+    rate_date: r.rate_date,
     items: [...(r.items ?? [])]
       .sort((a, b) => a.position - b.position)
       .map((i) => ({
@@ -104,7 +119,7 @@ export async function loadDraft(requestId: string): Promise<(DraftForm & { reque
         id: i.id,
         name: i.name,
         quantity: String(i.quantity),
-        unit_price: penceToInput(i.unit_price_pence),
+        unit_price: i.unit_price_original != null ? Number(i.unit_price_original).toFixed(2) : penceToInput(i.unit_price_pence),
         part_number: i.part_number,
         manufacturer: i.manufacturer,
         link: i.link,

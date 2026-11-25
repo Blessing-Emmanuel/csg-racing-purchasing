@@ -8,6 +8,19 @@ import { getCurrentSeason } from "@/lib/season";
 import { formatTime, parsePounds } from "@/lib/format";
 import type { FormState } from "@/lib/form";
 import type { DraftForm } from "./draft";
+import { getRate, isCurrency, type Currency, type Rate } from "@/lib/fx";
+
+/** Today's rate for the form to preview pounds. Null if the rate service is down. */
+export async function fetchRate(currency: string): Promise<Rate | null> {
+  await requireMember();
+  return isCurrency(currency) ? getRate(currency) : null;
+}
+
+/** A typed amount ("40.00") as a number (40), or null. */
+function typedAmount(s: string): number | null {
+  const minor = parsePounds(s);
+  return minor === null ? null : minor / 100;
+}
 
 export type SaveResult =
   | { ok: true; id: string; savedAt: string; itemIds: Record<string, string> }
@@ -32,6 +45,13 @@ export async function saveDraft(form: DraftForm): Promise<SaveResult> {
   await requireMember();
   const supabase = await createClient();
 
+  // Prices are typed in the request's currency and stored in pounds as well,
+  // at today's rate. Submitting and ordering refresh the rate again.
+  const currency: Currency = isCurrency(form.currency) ? form.currency : "GBP";
+  const fx = await getRate(currency);
+  if (!fx) return { ok: false, error: "Couldn't get today's exchange rate. Try again in a moment." };
+  const toPence = (amount: number | null) => (amount === null ? null : Math.round(amount * fx.rate * 100));
+
   let supplierId: string | null = null;
   if (form.supplier_name.trim()) {
     const { data, error } = await supabase.rpc("get_or_create_supplier", { p_name: form.supplier_name });
@@ -44,8 +64,13 @@ export async function saveDraft(form: DraftForm): Promise<SaveResult> {
     department_id: form.department_id || null,
     supplier_id: supplierId,
     prices_include_vat: form.prices_include_vat,
+    no_vat: form.no_vat,
     shipping_included: form.shipping_included,
-    shipping_pence: form.shipping_included ? 0 : (parsePounds(form.shipping) ?? 0),
+    shipping_original: form.shipping_included ? 0 : (typedAmount(form.shipping) ?? 0),
+    shipping_pence: form.shipping_included ? 0 : (toPence(typedAmount(form.shipping)) ?? 0),
+    currency,
+    exchange_rate: fx.rate,
+    rate_date: fx.date,
     needed_by: form.needed_by || null,
     lead_time_days: intOrNull(form.lead_time_days, 0),
     expected_arrival: form.expected_arrival || null,
@@ -79,7 +104,8 @@ export async function saveDraft(form: DraftForm): Promise<SaveResult> {
       position,
       name: item.name.trim(),
       quantity: intOrNull(item.quantity, 1) ?? 1,
-      unit_price_pence: parsePounds(item.unit_price),
+      unit_price_original: typedAmount(item.unit_price),
+      unit_price_pence: toPence(typedAmount(item.unit_price)),
       part_number: item.part_number.trim(),
       manufacturer: item.manufacturer.trim(),
       link: item.link.trim(),

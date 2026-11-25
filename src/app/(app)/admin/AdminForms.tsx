@@ -252,8 +252,8 @@ export function SupplierEdit({ supplier }: { supplier: { id: string; name: strin
           </label>
           <select id={`sd-${supplier.id}`} name="default_sponsorship" className="inp" defaultValue={supplier.default_sponsorship}>
             <option value="none">None</option>
-            <option value="money">Sponsor money (add the balance with “Add money”)</option>
-            <option value="partial">Partial (a discount)</option>
+            <option value="money">Store credit (add the balance with “Add money”)</option>
+            <option value="partial">Discount</option>
           </select>
         </div>
         <div>

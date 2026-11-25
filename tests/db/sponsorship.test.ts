@@ -14,13 +14,22 @@ afterEach(async () => {
 describe("sponsor money", () => {
   it("anyone can log it against a sponsor, not against a normal supplier", async () => {
     await db.as(U.pt);
-    expect(await db.fails("select public.log_sponsor_money($1, 1000)", [SUPPLIER.rs])).toMatch(/marked as a sponsor/);
+    expect(await db.fails("select public.log_sponsor_money($1, 1000)", [SUPPLIER.rs])).toMatch(/Pick a sponsor/);
     const { log_sponsor_money: ref } = await db.one<{ log_sponsor_money: string }>("select public.log_sponsor_money($1, 25000, 'Top-up')", [
       SUPPLIER.sponsorMoney,
     ]);
     expect(ref).toMatch(/^S-\d{3}$/);
     const { b } = await db.one<{ b: string }>("select public.sponsor_balance($1, public.current_season_id()) as b", [SUPPLIER.sponsorMoney]);
     expect(Number(b)).toBe(75000); // £500 seeded + £250
+  });
+
+  it("cash isn't tied to the sponsor, so it doesn't add to their store credit", async () => {
+    await db.as(U.pt);
+    await db.q("select public.log_sponsor_money($1, 30000, 'Cash gift', 'cash')", [SUPPLIER.sponsorMoney]);
+    const { kind } = await db.one<{ kind: string }>("select kind from public.sponsor_funds where notes = 'Cash gift'");
+    expect(kind).toBe("cash");
+    const { b } = await db.one<{ b: string }>("select public.sponsor_balance($1, public.current_season_id()) as b", [SUPPLIER.sponsorMoney]);
+    expect(Number(b)).toBe(50000); // only the £500 seeded store credit
   });
 
   it("is used up once a request paying with it is approved", async () => {

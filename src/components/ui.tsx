@@ -115,3 +115,19 @@ export function Avatar({
     </span>
   );
 }
+
+/**
+ * A summary box: a small label, a big figure, and an ⓘ in the top-right
+ * corner that explains it on hover. Used on the dashboard and Sponsorship.
+ */
+export function StatCard({ label, value, info, highlight }: { label: string; value: React.ReactNode; info: string; highlight?: boolean }) {
+  return (
+    <div className="card flex flex-col gap-1.5" style={{ padding: 16, borderColor: highlight ? "var(--primary)" : undefined }}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="kicker">{label}</span>
+        <InfoTip label={`About ${label.toLowerCase()}`}>{info}</InfoTip>
+      </div>
+      <span style={{ fontWeight: 700, fontSize: 25 }}>{value}</span>
+    </div>
+  );
+}

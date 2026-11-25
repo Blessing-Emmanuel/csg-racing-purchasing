@@ -1,8 +1,46 @@
 "use client";
 
 import { useActionState, useRef } from "react";
-import { acknowledge, logSponsorMoney } from "./actions";
+import { acknowledge, addSponsor, logSponsorMoney } from "./actions";
 import { FormMessage, SubmitButton } from "@/components/forms";
+
+/** "Add new sponsor" button and its dialog. */
+export function AddSponsorButton() {
+  const [state, action] = useActionState(addSponsor, undefined);
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button type="button" className="btn btn-hover-blue" onClick={() => dialog.current?.showModal()}>
+        {/* The same plus as the sidebar's New request button. */}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        Add new sponsor
+      </button>
+      <dialog ref={dialog} className="modal" aria-labelledby="as-h">
+        <form action={action} className="flex flex-col gap-4">
+          <h2 id="as-h" className="section-title">
+            Add new sponsor
+          </h2>
+          <FormMessage state={state} />
+          <div>
+            <label className="lbl" htmlFor="as-n">
+              Sponsor name
+            </label>
+            <input id="as-n" name="name" className="inp" required autoComplete="off" />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <SubmitButton>Add sponsor</SubmitButton>
+            <button type="button" className="btn" onClick={() => dialog.current?.close()}>
+              Close
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </>
+  );
+}
 
 /** "Log sponsor money" button and its dialog. */
 export function LogMoneyButton({ sponsors }: { sponsors: { id: string; name: string }[] }) {
@@ -20,7 +58,7 @@ export function LogMoneyButton({ sponsors }: { sponsors: { id: string; name: str
           </h2>
           <FormMessage state={state} />
           {sponsors.length === 0 ? (
-            <p className="muted">No suppliers are marked as sponsors yet. The admin marks them under Admin → Suppliers.</p>
+            <p className="muted">No sponsors yet. Add one with Add new sponsor</p>
           ) : (
             <>
               <div>
@@ -35,12 +73,21 @@ export function LogMoneyButton({ sponsors }: { sponsors: { id: string; name: str
                   ))}
                 </select>
               </div>
+              <fieldset>
+                <legend className="lbl">Type</legend>
+                <label className="radio">
+                  <input type="radio" name="kind" value="credit" defaultChecked /> Store credit
+                </label>
+                <label className="radio">
+                  <input type="radio" name="kind" value="cash" /> Cash
+                </label>
+                <p className="hint">Store credit can only be spent with this sponsor, but cash can be spent on anything</p>
+              </fieldset>
               <div>
                 <label className="lbl" htmlFor="lm-a">
                   Amount
                 </label>
                 <input id="lm-a" name="amount" className="inp" inputMode="decimal" placeholder="£" required />
-                <p className="hint">Money or credit that can only be spent with this sponsor. It counts towards the season&apos;s budget.</p>
               </div>
               <div>
                 <label className="lbl" htmlFor="lm-n">

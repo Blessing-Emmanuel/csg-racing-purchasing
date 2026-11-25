@@ -24,7 +24,7 @@ export function formatPence(pence: number | null | undefined): string {
  */
 export function parsePounds(input: string | null | undefined): number | null {
   if (input == null) return null;
-  const cleaned = input.replace(/[£,\s]/g, "");
+  const cleaned = input.replace(/[£$€¥,\s]/g, "");
   if (cleaned === "") return null;
   const match = /^(\d+)(?:\.(\d{0,2}))?$/.exec(cleaned);
   if (!match) return null;

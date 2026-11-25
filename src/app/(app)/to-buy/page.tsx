@@ -71,7 +71,7 @@ export default async function ToBuyPage({ searchParams }: PageProps<"/to-buy">) 
     <>
       <PageHeader
         title="To-buy wishlist"
-        subtitle="Shared by everyone. Add something with just a name and department, then fill in the rest when you turn it into a request."
+        subtitle="Add something to the wishlist to buy later, then fill in the rest when you turn it into a request."
       />
 
       {!season.readOnly && <AddItemForm departments={departments} defaultDepartmentId={me.department_id} />}
@@ -109,7 +109,7 @@ export default async function ToBuyPage({ searchParams }: PageProps<"/to-buy">) 
 
         <ToBuyTable rows={rows} readOnly={season.readOnly} canDeleteAny={me.is_team_principal || me.is_admin} />
         <p className="muted" style={{ fontSize: 14 }}>
-          Submitting a request takes its items off this list. Cancelled requests can be added back.
+          Submitted requests are removed from the wishlist.
         </p>
       </section>
     </>
