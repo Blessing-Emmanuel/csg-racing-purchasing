@@ -4,7 +4,7 @@ The internal purchasing app for the CSG Racing Formula Student team. Department 
 
 Main features:
 
-- a shared to-buy list that can be turned into requests
+- a shared to-buy wishlist that can be turned into requests
 - purchase requests with items, VAT and shipping, attachments and drafts that save themselves
 - the two-step approval flow, with comments and an activity timeline
 - ordering, proof of delivery (a photo confirmed by someone else) and returns

@@ -1,21 +1,24 @@
 import type { Metadata } from "next";
 import { requireMember } from "@/lib/auth";
 import { PageHeader } from "@/components/ui";
-import { BackupEmailForm, NameForm, PasswordForm, ThemePicker, TourAgainButton } from "./SettingsForms";
+import { AvatarForm, BackupEmailForm, NameForm, PasswordForm, ThemePicker } from "./SettingsForms";
+import { supportEmail } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const me = await requireMember();
+  const help = supportEmail();
   return (
     <div className="flex w-full flex-col gap-5" style={{ maxWidth: 1000, margin: "0 auto" }}>
-      <PageHeader title="Settings" subtitle="Your account and how the app looks for you" />
+      <PageHeader title="Settings" />
 
       <section className="card sec" aria-labelledby="pf-h">
         <h2 id="pf-h" className="section-title">
           Profile
         </h2>
-        <NameForm fullName={me.full_name} roleLabel={me.role_label} />
+        <AvatarForm memberId={me.id} fullName={me.display_name} colourSlot={me.avatar_colour_slot} url={me.avatar_url} />
+        <NameForm displayName={me.display_name} roleLabel={me.role_label} />
       </section>
 
       <section className="card sec" aria-labelledby="em-h">
@@ -44,17 +47,19 @@ export default async function SettingsPage() {
           Appearance
         </h2>
         <ThemePicker current={me.theme} />
-        <p className="muted" style={{ fontSize: 13 }}>
-          Dark mode switches to the white logo.
-        </p>
       </section>
 
       <section className="card sec" aria-labelledby="hp-h">
         <h2 id="hp-h" className="section-title">
           Help
         </h2>
-        <p className="muted">See the walkthrough again from the start.</p>
-        <TourAgainButton />
+        {help ? (
+          <p>
+            For account issues, email: <a href={`mailto:${help}`}>{help}</a>
+          </p>
+        ) : (
+          <p className="muted">For account issues, ask the admin</p>
+        )}
       </section>
     </div>
   );

@@ -3,6 +3,7 @@
  * Server- and client-safe (no hooks).
  */
 import { roleLabel, type RoleInfo } from "@/lib/format";
+import { avatarColour, initials } from "@/lib/avatar";
 
 export type PersonLike = {
   full_name: string | null;
@@ -84,6 +85,33 @@ export function InfoTip({ label, children }: { label: string; children: React.Re
       <span className="tipbox" role="tooltip">
         {children}
       </span>
+    </span>
+  );
+}
+
+/**
+ * A member's profile picture: their photo if they've uploaded one, otherwise
+ * their initials on their own colour (see lib/avatar.ts).
+ */
+export function Avatar({
+  name,
+  colourSlot,
+  url,
+  size = 36,
+}: {
+  name: string;
+  colourSlot: number;
+  url?: string | null;
+  size?: number;
+}) {
+  const style = { width: size, height: size, flex: `0 0 ${size}px` };
+  if (url) {
+    // eslint-disable-next-line @next/next/no-img-element -- a signed storage URL
+    return <img src={url} alt="" className="avatar" style={{ ...style, objectFit: "cover" }} />;
+  }
+  return (
+    <span className="avatar" aria-hidden="true" style={{ ...style, background: avatarColour(colourSlot), fontSize: Math.round(size * 0.4) }}>
+      {initials(name)}
     </span>
   );
 }

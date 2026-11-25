@@ -43,7 +43,7 @@ export async function cancelRequest(_prev: FormState, formData: FormData): Promi
     p_add_back: checkbox(formData, "add_back"),
   });
   if (error) return { error: error.message };
-  return done(id, added ? `Cancelled. ${added} item${added === 1 ? " is" : "s are"} back on the to-buy list.` : "Cancelled.");
+  return done(id, added ? `Cancelled. ${added} item${added === 1 ? " is" : "s are"} back on the to-buy wishlist.` : "Cancelled.");
 }
 
 export async function setUrgent(_prev: FormState, formData: FormData): Promise<FormState> {

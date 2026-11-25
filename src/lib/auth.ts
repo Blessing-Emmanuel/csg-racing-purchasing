@@ -7,6 +7,8 @@ import { roleLabel } from "@/lib/format";
 export type CurrentMember = {
   id: string;
   full_name: string;
+  /** What they like to be called (sidebar, "Welcome back"). Their full name unless they've set one. */
+  display_name: string;
   role: "team_principal" | "supervisor" | "head";
   department_id: string | null;
   department_name: string | null;
@@ -21,6 +23,10 @@ export type CurrentMember = {
   pending_backup_email: string | null;
   theme: "light" | "dark" | "system";
   tour_completed_at: string | null;
+  avatar_colour_slot: number;
+  avatar_path: string | null;
+  /** A signed link to their photo, or null for the initials avatar. */
+  avatar_url: string | null;
 };
 
 /**
@@ -45,9 +51,16 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
   if (!m) return null;
 
   const department_name = m.department?.name ?? null;
+  // Photos are private files, so show them through a short-lived signed link.
+  let avatar_url: string | null = null;
+  if (m.avatar_path) {
+    const { data } = await supabase.storage.from("avatars").createSignedUrl(m.avatar_path, 60 * 60);
+    avatar_url = data?.signedUrl ?? null;
+  }
   return {
     id: m.id,
     full_name: m.full_name ?? m.uni_email,
+    display_name: m.display_name ?? m.full_name ?? m.uni_email,
     role: m.role,
     department_id: m.department_id,
     department_name,
@@ -62,6 +75,9 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
     pending_backup_email: m.pending_backup_email,
     theme: m.theme,
     tour_completed_at: m.tour_completed_at,
+    avatar_colour_slot: m.avatar_colour_slot,
+    avatar_path: m.avatar_path,
+    avatar_url,
   };
 });
 

@@ -1,14 +1,15 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- small static logo previews */
-import { useActionState, useState, useTransition } from "react";
-import { changeBackupEmail, changePassword, saveName, setTheme } from "./actions";
+import { useActionState, useRef, useState, useTransition } from "react";
+import { changeBackupEmail, changePassword, saveName, setAvatar, setTheme } from "./actions";
 import { switchToBackupEmail } from "../admin/member-actions";
 import { FormMessage, SubmitButton } from "@/components/forms";
-import { MIN_PASSWORD_LENGTH } from "@/lib/form";
-import { OPEN_TOUR_EVENT } from "../Tour";
+import { MIN_PASSWORD_LENGTH, type FormState } from "@/lib/form";
+import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { Avatar } from "@/components/ui";
 
-export function NameForm({ fullName, roleLabel }: { fullName: string; roleLabel: string }) {
+export function NameForm({ displayName, roleLabel }: { displayName: string; roleLabel: string }) {
   const [state, action] = useActionState(saveName, undefined);
   return (
     <form action={action} className="flex flex-col gap-4">
@@ -18,18 +19,16 @@ export function NameForm({ fullName, roleLabel }: { fullName: string; roleLabel:
           <label className="lbl" htmlFor="dn">
             Display name
           </label>
-          <input id="dn" name="full_name" className="inp" defaultValue={fullName} autoComplete="name" required />
-          <p className="hint">Your full name. Shown with your requests, comments and approvals.</p>
+          <input id="dn" name="display_name" className="inp" defaultValue={displayName} autoComplete="nickname" maxLength={60} />
         </div>
         <div>
           <label className="lbl" htmlFor="rl">
             Role
           </label>
           <input id="rl" className="inp" value={roleLabel} disabled />
-          <p className="hint">Only the admin can change roles.</p>
         </div>
       </div>
-      <SubmitButton className="btn btn-primary self-start">Save name</SubmitButton>
+      <SubmitButton className="btn btn-primary self-start">Save display name</SubmitButton>
     </form>
   );
 }
@@ -47,7 +46,6 @@ export function BackupEmailForm({ memberId, uniEmail, backupEmail, confirmed, pe
               Uni email
             </label>
             <input id="ue" className="inp" value={uniEmail} disabled />
-            <p className="hint">Set by the admin.</p>
           </div>
           <div>
             <label className="lbl" htmlFor="be">
@@ -64,9 +62,7 @@ export function BackupEmailForm({ memberId, uniEmail, backupEmail, confirmed, pe
             </label>
             <input id="be" name="backup_email" type="email" className="inp" defaultValue={pending ?? backupEmail ?? ""} />
             <p className="hint">
-              {pending
-                ? `Waiting for you to confirm ${pending}. ${backupEmail ? `${backupEmail} keeps working until then.` : ""}`
-                : "We'll send a confirmation link to a new address. The old one keeps working until you confirm."}
+              {pending ? `Waiting for you to confirm ${pending}` : "We'll send a confirmation link to a new address"}
             </p>
           </div>
         </div>
@@ -77,7 +73,7 @@ export function BackupEmailForm({ memberId, uniEmail, backupEmail, confirmed, pe
           <FormMessage state={switchState} />
           <input type="hidden" name="member_id" value={memberId} />
           <p className="muted" style={{ fontSize: 13 }}>
-            Leaving uni? Switch your account to your backup email so it keeps working after your uni email is closed. Emails will go there too.
+            Leaving uni? Switch your account to your backup email so it keeps working after your uni email is closed.
           </p>
           <SubmitButton className="btn self-start">Use my backup email for my account</SubmitButton>
         </form>
@@ -103,7 +99,7 @@ export function PasswordForm() {
             New password
           </label>
           <input id="pn" name="password" className="inp" type="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required />
-          <p className="hint">At least {MIN_PASSWORD_LENGTH} characters.</p>
+          <p className="hint">At least {MIN_PASSWORD_LENGTH} characters</p>
         </div>
         <div>
           <label className="lbl" htmlFor="pr">
@@ -168,7 +164,8 @@ export function ThemePicker({ current }: { current: Theme }) {
     ["system", "Match my device", system],
   ];
   return (
-    <div role="group" aria-labelledby="ap-h" className="flex flex-wrap gap-3">
+    // Three equal tiles side by side (they stack on narrow screens).
+    <div role="group" aria-labelledby="ap-h" className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", maxWidth: 840 }}>
       {tiles.map(([value, label, preview]) => (
         <button key={value} type="button" className={`tile ${theme === value ? "on" : ""}`} aria-pressed={theme === value} onClick={() => pick(value)}>
           {preview}
@@ -179,10 +176,78 @@ export function ThemePicker({ current }: { current: Theme }) {
   );
 }
 
-export function TourAgainButton() {
+const AVATAR_TYPES = "image/png,image/jpeg,image/webp";
+const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
+
+/**
+ * Profile picture: shows the current one and lets you upload a new photo or
+ * go back to your initials. The file goes straight from the browser to the
+ * private avatars bucket (in your own folder), then setAvatar saves it.
+ */
+export function AvatarForm({
+  memberId,
+  fullName,
+  colourSlot,
+  url,
+}: {
+  memberId: string;
+  fullName: string;
+  colourSlot: number;
+  url: string | null;
+}) {
+  const [state, setState] = useState<FormState>(undefined);
+  const [busy, startTransition] = useTransition();
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const upload = (file: File) =>
+    startTransition(async () => {
+      if (!AVATAR_TYPES.split(",").includes(file.type)) {
+        setState({ error: "Use a PNG, JPEG or WebP image" });
+        return;
+      }
+      if (file.size > AVATAR_MAX_BYTES) {
+        setState({ error: "That image is over 5 MB. Try a smaller one" });
+        return;
+      }
+      const supabase = createBrowserSupabase();
+      const ext = file.type.split("/")[1];
+      const path = `${memberId}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type });
+      if (error) {
+        setState({ error: "The upload didn't work. Try again" });
+        return;
+      }
+      setState(await setAvatar(path));
+    });
+
   return (
-    <button type="button" className="btn self-start" onClick={() => window.dispatchEvent(new Event(OPEN_TOUR_EVENT))}>
-      Take the tour again
-    </button>
+    <div className="flex flex-col gap-3">
+      <FormMessage state={state} />
+      <div className="flex flex-wrap items-center gap-4">
+        <Avatar name={fullName} colourSlot={colourSlot} url={url} size={72} />
+        <div className="flex flex-wrap gap-2">
+          <input
+            ref={fileInput}
+            type="file"
+            accept={AVATAR_TYPES}
+            hidden
+            onChange={(e) => {
+              const file = e.currentTarget.files?.[0];
+              e.currentTarget.value = "";
+              if (file) upload(file);
+            }}
+          />
+          <button type="button" className="btn" disabled={busy} onClick={() => fileInput.current?.click()}>
+            {busy ? "Saving…" : url ? "Change photo" : "Upload photo"}
+          </button>
+          {url && (
+            <button type="button" className="btn" disabled={busy} onClick={() => startTransition(async () => setState(await setAvatar(null)))}>
+              Remove photo
+            </button>
+          )}
+        </div>
+      </div>
+      <p className="hint">PNG, JPEG or WebP, up to 5 MB. Without a photo, your initials are shown in your own colour</p>
+    </div>
   );
 }

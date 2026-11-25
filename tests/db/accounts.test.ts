@@ -138,22 +138,29 @@ describe("switching the sign-in email to the backup", () => {
 });
 
 describe("settings", () => {
-  it("members change only their own name, theme and tour flag", async () => {
+  it("members change only their own display name, theme and tour flag", async () => {
     await db.as(U.mech);
-    await db.q("select public.update_my_name('  Renamed   Person ')");
+    const before = await db.one("select full_name from public.members where id = $1", [U.mech]);
+    await db.q("select public.update_my_display_name('  Mech   Lead ')");
     await db.q("select public.set_my_theme('dark')");
     await db.asSystem();
     await db.q("update public.members set tour_completed_at = null where id = $1", [U.mech]);
     await db.as(U.mech);
     await db.q("select public.complete_tour()");
-    const m = await db.one("select full_name, theme, tour_completed_at is not null as toured from public.members where id = $1", [U.mech]);
-    expect(m).toEqual({ full_name: "Renamed Person", theme: "dark", toured: true });
-    const other = await db.one("select full_name, theme from public.members where id = $1", [U.pt]);
-    expect(other).toEqual({ full_name: "Test Powertrain Head", theme: "light" });
+    const m = await db.one(
+      "select full_name, display_name, theme, tour_completed_at is not null as toured from public.members where id = $1",
+      [U.mech],
+    );
+    // The full name stays as it was; only the display name changes.
+    expect(m).toEqual({ full_name: before.full_name, display_name: "Mech Lead", theme: "dark", toured: true });
+    const other = await db.one("select display_name, theme from public.members where id = $1", [U.pt]);
+    expect(other).toEqual({ display_name: null, theme: "light" });
   });
 
-  it("a name can't be blank", async () => {
+  it("a blank display name goes back to the full name", async () => {
     await db.as(U.mech);
-    expect(await db.fails("select public.update_my_name('  ')")).toMatch(/full name/);
+    await db.q("select public.update_my_display_name('  ')");
+    const m = await db.one("select display_name from public.members where id = $1", [U.mech]);
+    expect(m.display_name).toBeNull();
   });
 });

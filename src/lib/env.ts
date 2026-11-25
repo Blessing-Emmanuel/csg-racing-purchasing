@@ -20,3 +20,8 @@ export const SUPABASE_PUBLISHABLE_KEY = required(
 export function siteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 }
+
+/** Who to email about account issues (Settings → Help). Null if not set. */
+export function supportEmail(): string | null {
+  return process.env.SUPPORT_EMAIL?.trim() || null;
+}

@@ -14,5 +14,5 @@ export async function copyToToBuy(kind: "request" | "sponsored", id: string): Pr
       : await supabase.rpc("copy_sponsored_item_to_to_buy", { p_sponsored_item_id: id });
   if (error) return { error: error.message };
   revalidatePath("/to-buy");
-  return { message: `Copied ${data} item${data === 1 ? "" : "s"} to the to-buy list.` };
+  return { message: `Copied ${data} item${data === 1 ? "" : "s"} to the to-buy wishlist.` };
 }

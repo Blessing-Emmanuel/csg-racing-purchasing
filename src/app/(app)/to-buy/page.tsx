@@ -10,7 +10,7 @@ import { AddItemForm } from "./AddItemForm";
 import { ToBuyTable, type ToBuyRow } from "./ToBuyTable";
 import { AutoSubmit } from "@/components/AutoSubmit";
 
-export const metadata: Metadata = { title: "To-buy list" };
+export const metadata: Metadata = { title: "To-buy wishlist" };
 
 export default async function ToBuyPage({ searchParams }: PageProps<"/to-buy">) {
   const me = await requireMember();
@@ -70,7 +70,7 @@ export default async function ToBuyPage({ searchParams }: PageProps<"/to-buy">) 
   return (
     <>
       <PageHeader
-        title="To-buy list"
+        title="To-buy wishlist"
         subtitle="Shared by everyone. Add something with just a name and department, then fill in the rest when you turn it into a request."
       />
 

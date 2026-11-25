@@ -21,7 +21,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       showTourOnStart={!member.tour_completed_at}
       overdueCap={settings.overdue_cap}
       sidebar={{
-        fullName: member.full_name,
+        // The sidebar shows the display name; requests etc. use the full name.
+        fullName: member.display_name,
+        avatarColourSlot: member.avatar_colour_slot,
+        avatarUrl: member.avatar_url,
         roleText: member.is_admin ? `${member.role_label} · Admin` : member.role_label,
         seasons: seasons.map((s) => ({ id: s.id, name: s.name })),
         seasonId: season.id,

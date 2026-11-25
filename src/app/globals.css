@@ -185,8 +185,8 @@ a:hover { color: var(--link-hover); }
 h1, h2, h3, p { margin: 0; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-.page-title { font: 700 28px/1.2 var(--font-inter), Inter, system-ui, sans-serif; }
-.section-title { font: 600 18px/1.3 var(--font-inter), Inter, system-ui, sans-serif; }
+.page-title { font: 700 36px/1.2 var(--font-inter), Inter, system-ui, sans-serif; }
+.section-title { font: 600 21px/1.3 var(--font-inter), Inter, system-ui, sans-serif; }
 .muted { color: var(--muted); }
 .kicker { font-weight: 600; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .lbl { display: block; font-weight: 600; font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
@@ -326,12 +326,19 @@ select.inp { padding-right: 32px; }
 
 /* ---------------------------------------------------------------- sidebar */
 
-.nav a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text-2); text-decoration: none; font-weight: 500; font-size: 14px; }
+.nav a { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 0 14px; border-radius: 8px; color: var(--text-2); text-decoration: none; font-weight: 500; font-size: 15px; }
 .nav a:hover { background: var(--subtle); color: var(--text); }
 .nav a.on { background: var(--nav-on); color: var(--primary); font-weight: 600; }
 [data-theme="dark"] .nav a.on { color: #a9c0fa; }
+/* Profile pictures (Avatar in components/ui.tsx) */
+.avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: #ffffff; font-weight: 600; letter-spacing: .02em; user-select: none; overflow: hidden; }
+/* Admin / Settings group at the bottom of the sidebar */
+.nav-bottom { padding-top: 20px; border-top: 1px solid var(--border); }
+/* "New request" button at the top of the sidebar */
+.new-request-btn { margin-top: 8px; width: 100%; justify-content: center; gap: 8px; border-radius: 10px; min-height: 46px; font-weight: 600; }
+.new-request-btn.hl { position: relative; z-index: 51; box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--primary); }
 .nav a.hl { position: relative; z-index: 51; background: var(--surface); color: var(--primary); font-weight: 600; box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--primary); }
-.nav button.navbtn { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text-2); background: none; border: 0; font: inherit; font-weight: 500; font-size: 14px; cursor: pointer; text-align: left; }
+.nav button.navbtn { display: flex; align-items: center; width: 100%; min-height: 46px; padding: 0 14px; border-radius: 8px; color: var(--text-2); background: none; border: 0; font: inherit; font-weight: 500; font-size: 15px; cursor: pointer; text-align: left; }
 .nav button.navbtn:hover { background: var(--subtle); color: var(--text); }
 .nav button.navbtn.hl { position: relative; z-index: 51; background: var(--surface); color: var(--primary); font-weight: 600; box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--primary); }
 
@@ -386,9 +393,9 @@ a.cev:hover { text-decoration: underline; }
 
 /* ---------------------------------------------------------------- settings */
 
-.tile { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 10px; border: 1.5px solid var(--border-input); background: var(--surface); cursor: pointer; font: inherit; font-weight: 600; font-size: 14px; color: var(--text); text-align: left; min-width: 170px; }
+.tile { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 10px; border: 1.5px solid var(--border-input); background: var(--surface); cursor: pointer; font: inherit; font-weight: 600; font-size: 14px; color: var(--text); text-align: left; min-width: 0; }
 .tile.on { border: 2px solid var(--primary); box-shadow: 0 0 0 3px var(--nav-on); }
-.prev { display: flex; height: 84px; border-radius: 6px; overflow: hidden; border: 1px solid #e3e5e8; }
+.prev { display: flex; width: 100%; height: 84px; border-radius: 6px; overflow: hidden; border: 1px solid #e3e5e8; }
 
 /* ---------------------------------------------------------------- walkthrough */
 

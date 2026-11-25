@@ -3,13 +3,14 @@ import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getSelectedSeason } from "@/lib/season";
 import { getDepartments, getSettings } from "@/lib/settings";
-import { getSeasonRequests, type RequestRow } from "@/lib/requests";
+import { getSeasonRequests } from "@/lib/requests";
 import { remaining, summariseMoney } from "@/lib/money";
 import { formatPence, formatShortDate, londonDay, londonToday } from "@/lib/format";
-import { requestUrgency, sortByUrgency, URGENCY_CLASS, URGENCY_LABEL } from "@/lib/urgency";
-import { ACTIVE_STATUSES, STATUS, type DisplayStatus } from "@/lib/status";
+import { sortByUrgency } from "@/lib/urgency";
+import { ACTIVE_STATUSES } from "@/lib/status";
 import { InfoTip, Notice } from "@/components/ui";
 import { DraftsTable } from "./DraftsTable";
+import { ActiveRequestsTable } from "./ActiveRequestsTable";
 import { AutoSubmit } from "@/components/AutoSubmit";
 
 const NOTICES: Record<string, string> = {
@@ -17,32 +18,14 @@ const NOTICES: Record<string, string> = {
   "password-updated": "Your password has been updated.",
 };
 
-/** The date column of the active list: what matters next for this request. */
-function keyDateCell(r: RequestRow) {
-  const sub = (text: string) => <div className="sub">{text}</div>;
-  if (r.status === "ordered" && r.expected_arrival) {
-    const arrived = r.display_status === "awaiting_proof";
-    return (
-      <>
-        {arrived ? "Arrived" : "Arrives"} {formatShortDate(r.expected_arrival)}
-        {r.needed_by && sub(`Needed ${formatShortDate(r.needed_by)}`)}
-      </>
-    );
-  }
-  if (r.order_by && ["draft", "submitted", "awaiting_supervisor", "changes_requested", "approved"].includes(r.status))
-    return <>Order by {formatShortDate(r.order_by)}</>;
-  if (r.needed_by) return <>Needed {formatShortDate(r.needed_by)}</>;
-  return <span className="muted">—</span>;
-}
+/** How many active requests the dashboard shows before "See all". */
+const DASHBOARD_ROWS = 5;
 
 export default async function DashboardPage({ searchParams }: PageProps<"/">) {
   const me = await requireMember();
   const params = await searchParams;
   const str = (k: string) => (typeof params[k] === "string" ? (params[k] as string) : "");
   const moneyDept = str("money");
-  const fDept = str("dept");
-  const fStatus = str("status");
-  const onlyMine = str("mine") === "1";
 
   const [season, departments, settings] = await Promise.all([getSelectedSeason(), getDepartments(), getSettings()]);
   const supabase = await createClient();
@@ -80,16 +63,15 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
   const largestUsed = Math.max(0, ...deptBars.map((d) => d.spent + d.committed));
 
   // ---------------------------------------------------------------- active list
+  // Only the most urgent few here; the Active requests page has them all.
   const active = requests.filter(
     (r) =>
       (ACTIVE_STATUSES as readonly string[]).includes(r.status) &&
       // Drafts are private working copies; they're listed under "Your drafts".
-      r.status !== "draft" &&
-      (!fDept || r.department_id === fDept) &&
-      (!fStatus || r.display_status === fStatus) &&
-      (!onlyMine || r.requester_id === me.id),
+      r.status !== "draft",
   );
   const sorted = sortByUrgency(active, today, settings.at_risk_days);
+  const mostUrgent = sorted.slice(0, DASHBOARD_ROWS);
   const myDrafts = requests.filter((r) => r.status === "draft" && r.requester_id === me.id);
 
   const overdueCount = overdue ?? 0;
@@ -100,7 +82,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="page-title">Dashboard</h1>
+          <p style={{ fontSize: 18, fontWeight: 500, color: "var(--text)", marginBottom: 10 }}>Welcome back {me.display_name}</p>
+          <h1 className="page-title">
+            Dashboard
+          </h1>
           <p className="muted">
             Season {season.name}
             {moneyDeptName && ` · ${moneyDeptName}`}
@@ -109,7 +94,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
         {!season.readOnly && (
           <div className="flex flex-wrap gap-2">
             <Link className="btn" href="/to-buy">
-              Add to to-buy list
+              Add to to-buy wishlist
             </Link>
             <Link className="btn btn-primary" href="/requests/new">
               New request
@@ -181,9 +166,6 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
               </InfoTip>
             </span>
             <form method="get" className="flex items-center gap-2">
-              {fDept && <input type="hidden" name="dept" value={fDept} />}
-              {fStatus && <input type="hidden" name="status" value={fStatus} />}
-              {onlyMine && <input type="hidden" name="mine" value="1" />}
               <label htmlFor="money-dept" className="muted" style={{ fontSize: 13 }}>
                 Show
               </label>
@@ -207,7 +189,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
             value={left == null ? "—" : formatPence(left)}
             info="How much money we have left"
           />
-          <MoneyCard label="Spent" value={formatPence(money.spent)} info="How much we have spent" />
+          <MoneyCard label="Spent" value={formatPence(money.spent)} info="How much money we have spent" />
           <MoneyCard label="Approved" value={formatPence(money.committed)} info="How much has been approved but not bought yet" />
         </div>
       </section>
@@ -279,98 +261,16 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
       {/* ---------------- active requests */}
       <section aria-labelledby="active-h" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-col gap-0.5">
-            <h2 id="active-h" className="section-title">
-              Active requests
-            </h2>
-          </div>
-          <form method="get" className="flex flex-wrap items-center gap-2">
-            {moneyDept && <input type="hidden" name="money" value={moneyDept} />}
-            <label htmlFor="f-dept" className="sr-only-label">
-              Department
-            </label>
-            <select id="f-dept" name="dept" className="inp" defaultValue={fDept} style={{ width: 170 }}>
-              <option value="">All</option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
-            <label htmlFor="f-status" className="sr-only-label">
-              Status
-            </label>
-            <select id="f-status" name="status" className="inp" defaultValue={fStatus} style={{ width: 190 }}>
-              <option value="">All statuses</option>
-              {(["submitted", "awaiting_supervisor", "changes_requested", "approved", "ordered", "awaiting_proof", "return_requested"] as DisplayStatus[]).map((s) => (
-                <option key={s} value={s}>
-                  {STATUS[s].label}
-                </option>
-              ))}
-            </select>
-            <label className="inline-flex items-center gap-2" style={{ minHeight: 44 }}>
-              <input type="checkbox" name="mine" value="1" className="chk" defaultChecked={onlyMine} />
-              Only mine
-            </label>
-            <AutoSubmit />
-          </form>
+          <h2 id="active-h" className="section-title">
+            Active requests
+          </h2>
+          {sorted.length > 0 && (
+            <Link href="/active" style={{ fontSize: 14 }}>
+              See more{sorted.length > DASHBOARD_ROWS ? ` (+${sorted.length - DASHBOARD_ROWS})` : ""}
+            </Link>
+          )}
         </div>
-        <div className="card tblwrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Urgency</th>
-                <th>Request</th>
-                <th>Department</th>
-                <th>Requested by</th>
-                <th className="num">Total</th>
-                <th>Key date</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sorted.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="muted">
-                    No active requests{fDept || fStatus || onlyMine ? " match these filters" : ""}.
-                  </td>
-                </tr>
-              )}
-              {sorted.map((r) => {
-                const u = requestUrgency(r, today, settings.at_risk_days);
-                const st = STATUS[r.display_status as DisplayStatus];
-                return (
-                  <tr key={r.id}>
-                    <td>
-                      <span className={URGENCY_CLASS[u]}>{URGENCY_LABEL[u]}</span>
-                    </td>
-                    <td>
-                      <Link className="rowlink" href={`/requests/${r.id}`}>
-                        {r.title}
-                      </Link>
-                      <div className="sub">
-                        {r.ref} · {r.supplier_name}
-                      </div>
-                    </td>
-                    <td>{r.department_name}</td>
-                    <td>
-                      {r.requester_name}
-                      <div className="sub">{r.requester_role_label}</div>
-                    </td>
-                    <td className="num">{formatPence(r.total_pence)}</td>
-                    <td>{keyDateCell(r)}</td>
-                    <td>
-                      <span className={st.pill}>{st.label}</span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <Link href="/past" className="self-start" style={{ fontSize: 14 }}>
-          See past requests
-        </Link>
+        <ActiveRequestsTable rows={mostUrgent} today={today} atRiskDays={settings.at_risk_days} emptyText="No active requests" />
       </section>
 
       {myDrafts.length > 0 && (

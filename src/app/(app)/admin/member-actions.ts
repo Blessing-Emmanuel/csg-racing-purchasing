@@ -131,13 +131,13 @@ export async function switchToBackupEmail(_prev: FormState, formData: FormData):
     p_member_id: field(formData, "member_id"),
   });
   const row = data?.[0];
-  if (error || !row) return { error: error?.message ?? "Couldn't switch the email." };
+  if (error || !row) return { error: error?.message ?? "Couldn't switch the email" };
 
   const { error: authError } = await createAdminClient().auth.admin.updateUserById(row.auth_user_id, {
     email: row.backup_email,
     email_confirm: true,
   });
-  if (authError) return { error: "Couldn't update the sign-in email. Try again." };
+  if (authError) return { error: "Couldn't update the sign-in email, try again" };
   revalidatePath("/admin");
-  return { message: `Sign-in email switched to ${row.backup_email}.` };
+  return { message: `Sign-in email switched to ${row.backup_email}` };
 }

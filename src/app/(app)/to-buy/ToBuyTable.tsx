@@ -63,7 +63,7 @@ export function ToBuyTable({ rows, readOnly, canDeleteAny }: { rows: ToBuyRow[];
             className="btn btn-danger btn-small"
             disabled={pending}
             onClick={() => {
-              if (window.confirm(`Delete ${selected.size} item${selected.size === 1 ? "" : "s"} from the to-buy list?`)) run(deleteToBuyItems);
+              if (window.confirm(`Delete ${selected.size} item${selected.size === 1 ? "" : "s"} from the to-buy wishlist?`)) run(deleteToBuyItems);
             }}
           >
             Delete

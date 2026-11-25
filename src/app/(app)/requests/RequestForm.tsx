@@ -220,7 +220,7 @@ export function RequestForm({
   const statusLine = [
     status === "changes_requested" ? "Changes requested" : "Draft",
     savedAt ? `saved automatically at ${savedAt}` : form.id ? "saves automatically" : "saves automatically once you start typing",
-    fromToBuy ? `${fromToBuy} item${fromToBuy === 1 ? "" : "s"} added from the to-buy list` : null,
+    fromToBuy ? `${fromToBuy} item${fromToBuy === 1 ? "" : "s"} added from the to-buy wishlist` : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -236,7 +236,7 @@ export function RequestForm({
           </p>
         </div>
         <Link className="btn" href="/to-buy">
-          Add from to-buy list
+          Add from to-buy wishlist
         </Link>
       </header>
 

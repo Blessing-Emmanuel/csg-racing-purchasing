@@ -77,7 +77,7 @@ export function RequesterPanel({ requestId, canEdit, canCancel, ordered }: { req
       <p className="muted" style={{ fontSize: 12, lineHeight: 1.45 }}>
         {ordered
           ? "This has been ordered and can't be cancelled. If it needs to go back, request a return."
-          : "Cancelling asks whether to put the items back on the to-buy list. Once ordered, there's no cancel button, only a return request."}
+          : "Cancelling asks whether to put the items back on the to-buy wishlist. Once ordered, there's no cancel button, only a return request."}
       </p>
 
       <dialog ref={dialog} className="modal" aria-labelledby="cancel-h">
@@ -86,7 +86,7 @@ export function RequesterPanel({ requestId, canEdit, canCancel, ordered }: { req
           <h2 id="cancel-h" className="section-title">
             Cancel this request?
           </h2>
-          <p>Add these items back to the to-buy list?</p>
+          <p>Add these items back to the to-buy wishlist?</p>
           <div className="flex flex-wrap gap-2">
             <button type="submit" name="add_back" value="true" className="btn btn-primary">
               Cancel and add items back

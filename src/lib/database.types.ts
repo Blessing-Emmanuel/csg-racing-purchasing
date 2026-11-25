@@ -183,14 +183,14 @@ isOneToOne: false
                   ]
                 },"members": {
                   Row: {
-                    "active": boolean,"auth_user_id": string | null,"backup_email": string | null,"backup_email_confirmed_at": string | null,"created_at": string,"department_id": string | null,"full_name": string | null,"id": string,"is_admin": boolean,"is_finance": boolean,"pending_backup_email": string | null,"role": Database["public"]['Enums']["member_role"],"theme": Database["public"]['Enums']["theme_pref"],"tour_completed_at": string | null,"uni_email": string,"updated_at": string,"use_backup_email": boolean
+                    "active": boolean,"auth_user_id": string | null,"avatar_colour_slot": number,"avatar_path": string | null,"backup_email": string | null,"backup_email_confirmed_at": string | null,"created_at": string,"department_id": string | null,"display_name": string | null,"full_name": string | null,"id": string,"is_admin": boolean,"is_finance": boolean,"pending_backup_email": string | null,"role": Database["public"]['Enums']["member_role"],"theme": Database["public"]['Enums']["theme_pref"],"tour_completed_at": string | null,"uni_email": string,"updated_at": string,"use_backup_email": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"auth_user_id"?: string | null,"backup_email"?: string | null,"backup_email_confirmed_at"?: string | null,"created_at"?: string,"department_id"?: string | null,"full_name"?: string | null,"id"?: string,"is_admin"?: boolean,"is_finance"?: boolean,"pending_backup_email"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"theme"?: Database["public"]['Enums']["theme_pref"],"tour_completed_at"?: string | null,"uni_email": string,"updated_at"?: string,"use_backup_email"?: boolean
+                    "active"?: boolean,"auth_user_id"?: string | null,"avatar_colour_slot"?: number,"avatar_path"?: string | null,"backup_email"?: string | null,"backup_email_confirmed_at"?: string | null,"created_at"?: string,"department_id"?: string | null,"display_name"?: string | null,"full_name"?: string | null,"id"?: string,"is_admin"?: boolean,"is_finance"?: boolean,"pending_backup_email"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"theme"?: Database["public"]['Enums']["theme_pref"],"tour_completed_at"?: string | null,"uni_email": string,"updated_at"?: string,"use_backup_email"?: boolean
                   }
                   Update: {
-                    "active"?: boolean,"auth_user_id"?: string | null,"backup_email"?: string | null,"backup_email_confirmed_at"?: string | null,"created_at"?: string,"department_id"?: string | null,"full_name"?: string | null,"id"?: string,"is_admin"?: boolean,"is_finance"?: boolean,"pending_backup_email"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"theme"?: Database["public"]['Enums']["theme_pref"],"tour_completed_at"?: string | null,"uni_email"?: string,"updated_at"?: string,"use_backup_email"?: boolean
+                    "active"?: boolean,"auth_user_id"?: string | null,"avatar_colour_slot"?: number,"avatar_path"?: string | null,"backup_email"?: string | null,"backup_email_confirmed_at"?: string | null,"created_at"?: string,"department_id"?: string | null,"display_name"?: string | null,"full_name"?: string | null,"id"?: string,"is_admin"?: boolean,"is_finance"?: boolean,"pending_backup_email"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"theme"?: Database["public"]['Enums']["theme_pref"],"tour_completed_at"?: string | null,"uni_email"?: string,"updated_at"?: string,"use_backup_email"?: boolean
                   }
                   Relationships: [
                     {
@@ -823,6 +823,9 @@ isOneToOne: false
 "set_expected_arrival":
 { Args: { "p_date": string,"p_request_id": string }; Returns: undefined
                            },
+"set_my_avatar":
+{ Args: { "p_path": string }; Returns: undefined
+                           },
 "set_my_theme":
 { Args: { "p_theme": Database["public"]['Enums']["theme_pref"] }; Returns: undefined
                            },
@@ -844,8 +847,8 @@ isOneToOne: false
 "transfer_admin":
 { Args: { "p_member_id": string }; Returns: undefined
                            },
-"update_my_name":
-{ Args: { "p_full_name": string }; Returns: undefined
+"update_my_display_name":
+{ Args: { "p_display_name": string }; Returns: undefined
                            }
           }
           Enums: {

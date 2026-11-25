@@ -22,8 +22,8 @@ export type DisplayStatus =
 
 export const STATUS: Record<DisplayStatus, { label: string; pill: string }> = {
   draft: { label: "Draft", pill: "pill s-draft" },
-  submitted: { label: "Submitted", pill: "pill s-progress" },
-  awaiting_supervisor: { label: "Awaiting supervisor", pill: "pill s-progress" },
+  submitted: { label: "Awaiting Team Principal Approval", pill: "pill s-progress" },
+  awaiting_supervisor: { label: "Awaiting Supervisor Approval", pill: "pill s-progress" },
   changes_requested: { label: "Changes requested", pill: "pill s-changes" },
   approved: { label: "Approved", pill: "pill s-approved" },
   ordered: { label: "Ordered", pill: "pill s-ordered" },

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useRef } from "react";
 import { Logo } from "@/components/Logo";
+import { Avatar } from "@/components/ui";
 import { signOut } from "../(auth)/actions";
 import { setSeason } from "./shell-actions";
 import { NewSeasonForm } from "./admin/AdminForms";
@@ -16,6 +17,8 @@ type NavItem = { href: string; label: string; count?: number };
 
 export type SidebarProps = {
   fullName: string;
+  avatarColourSlot: number;
+  avatarUrl: string | null;
   roleText: string;
   seasons: { id: string; name: string }[];
   seasonId: string;
@@ -40,20 +43,19 @@ export function Sidebar(props: SidebarProps) {
   const seasonDialog = useRef<HTMLDialogElement>(null);
   const closeSeasonDialog = useCallback(() => seasonDialog.current?.close(), []);
   const main: NavItem[] = [
+    // Today's work first, then planning, then money, then history.
     { href: "/", label: "Dashboard" },
-    { href: "/to-buy", label: "To-buy list" },
-    { href: "/requests/new", label: "New request" },
+    { href: "/active", label: "Active requests" },
     ...(props.isApprover ? [{ href: "/approvals", label: "Approvals", count: props.approvalCount }] : []),
-    { href: "/past", label: "Past requests" },
+    { href: "/to-buy", label: "To-buy wishlist" },
     { href: "/calendar", label: "Calendar" },
     { href: "/reimbursements", label: "Reimbursements" },
     { href: "/sponsorship", label: "Sponsorship" },
-    ...(props.isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
+    { href: "/past", label: "Past requests" },
   ];
 
   const link = (item: NavItem) => {
-    // "New request" shouldn't light up "Dashboard"; request pages light up nothing else.
-    const on = item.href === "/requests/new" ? pathname === "/requests/new" : isActive(pathname, item.href);
+    const on = isActive(pathname, item.href);
     const classes = [on ? "on" : "", props.highlight === item.href ? "hl" : ""].join(" ").trim();
     return (
       <Link key={item.href} href={item.href} className={classes || undefined} aria-current={on ? "page" : undefined}>
@@ -76,6 +78,18 @@ export function Sidebar(props: SidebarProps) {
         <span className="muted" style={{ fontSize: 13 }}>
           Purchasing
         </span>
+        {/* The main action, as a button rather than a nav link. */}
+        <Link
+          href="/requests/new"
+          className={["btn btn-primary new-request-btn", props.highlight === "/requests/new" ? "hl" : ""].join(" ").trim()}
+          aria-current={pathname === "/requests/new" ? "page" : undefined}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          New request
+        </Link>
       </div>
 
       <form action={setSeason} className="px-3">
@@ -131,9 +145,12 @@ export function Sidebar(props: SidebarProps) {
         </dialog>
       )}
 
-      <div className="nav flex flex-col gap-0.5">{main.map(link)}</div>
+      <div className="nav flex flex-col gap-1.5">{main.map(link)}</div>
 
-      <div className="nav mt-auto flex flex-col gap-0.5">
+      {/* A clear break (and a thin line) between the pages and Admin / Settings. */}
+      <div className="nav nav-bottom mt-auto flex flex-col gap-1.5">
+        {/* Admin sits with Settings, apart from the everyday pages. */}
+        {props.isAdmin && link({ href: "/admin", label: "Admin" })}
         {link({ href: "/settings", label: "Settings" })}
         <button
           type="button"
@@ -144,16 +161,21 @@ export function Sidebar(props: SidebarProps) {
         </button>
       </div>
 
-      <div className="flex flex-col gap-0.5 p-3" style={{ borderTop: "1px solid var(--border-row)" }}>
-        <span style={{ fontWeight: 600, fontSize: 14 }}>{props.fullName}</span>
-        <span className="muted" style={{ fontSize: 13 }}>
-          {props.roleText}
-        </span>
-        <form action={signOut}>
-          <button type="submit" className="linkbtn" style={{ fontSize: 13, marginTop: 4 }}>
-            Sign out
-          </button>
-        </form>
+      <div className="flex items-start gap-3 p-3" style={{ borderTop: "1px solid var(--border-row)" }}>
+        <Link href="/settings" aria-label="Your profile" style={{ display: "inline-flex" }}>
+          <Avatar name={props.fullName} colourSlot={props.avatarColourSlot} url={props.avatarUrl} size={38} />
+        </Link>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span style={{ fontWeight: 600, fontSize: 14 }}>{props.fullName}</span>
+          <span className="muted" style={{ fontSize: 13 }}>
+            {props.roleText}
+          </span>
+          <form action={signOut}>
+            <button type="submit" className="linkbtn" style={{ fontSize: 13, marginTop: 4 }}>
+              Sign out
+            </button>
+          </form>
+        </div>
       </div>
     </nav>
   );

@@ -63,7 +63,7 @@ export function SignupForm({ token, uniEmail, roleLabel }: { token: string; uniE
           minLength={MIN_PASSWORD_LENGTH}
           required
         />
-        <p className="hint">At least {MIN_PASSWORD_LENGTH} characters.</p>
+        <p className="hint">At least {MIN_PASSWORD_LENGTH} characters</p>
       </div>
       <div>
         <label className="lbl" htmlFor="pw2">

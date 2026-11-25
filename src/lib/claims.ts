@@ -1,6 +1,6 @@
 /**
  * Reimbursement claim statuses as shown to people (spec §11):
- * Waiting for Team Principal, Waiting for supervisor, Approved to buy
+ * Awaiting Team Principal Approval, Awaiting Supervisor Approval, Approved to buy
  * (an "about to buy" claim approved before there's a receipt), Paid [date].
  */
 import { formatShortDate } from "@/lib/format";
@@ -10,9 +10,9 @@ export function claimStatusLabel(status: string, hasReceipt: boolean, paidOn: st
     case "draft":
       return "Draft";
     case "submitted":
-      return "Waiting for Team Principal";
+      return "Awaiting Team Principal Approval";
     case "awaiting_supervisor":
-      return "Waiting for supervisor";
+      return "Awaiting Supervisor Approval";
     case "changes_requested":
       return "Changes requested";
     case "approved":

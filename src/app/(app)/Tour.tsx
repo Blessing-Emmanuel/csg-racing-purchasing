@@ -17,7 +17,7 @@ export const TOUR_STEPS: { highlight: string | null; title: string; body: string
   },
   {
     highlight: "/to-buy",
-    title: "Jot it down on the to-buy list",
+    title: "Jot it down on the to-buy wishlist",
     body: "Add anything you'll need with just a name and department. It's shared, so everyone can see it. Turn items into a request when you're ready.",
   },
   {
