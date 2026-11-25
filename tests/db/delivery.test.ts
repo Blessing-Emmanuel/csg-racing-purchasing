@@ -45,15 +45,14 @@ async function status(id: string) {
 }
 
 describe("ordering", () => {
-  it("only the supervisor marks orders, and needs the expected arrival", async () => {
+  it("only the supervisor marks orders; the expected arrival is optional", async () => {
     const id = await approved();
     for (const other of [U.tp, U.admin, U.mech]) {
       await db.as(other);
       expect(await db.fails("select public.mark_ordered($1, current_date + 7)", [id])).toMatch(/Only the supervisor/);
     }
     await db.as(U.sup);
-    expect(await db.fails("select public.mark_ordered($1, null)", [id])).toMatch(/expected arrival/);
-    await db.q("select public.mark_ordered($1, current_date + 7, 'ORD-1')", [id]);
+    await db.q("select public.mark_ordered($1, null, 'ORD-1')", [id]);
     expect(await status(id)).toBe("ordered");
   });
 

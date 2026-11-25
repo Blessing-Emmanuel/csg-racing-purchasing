@@ -107,9 +107,9 @@ function OrderForm({ requestId }: { requestId: string }) {
         <input type="hidden" name="request_id" value={requestId} />
         <div>
           <label className="lbl" htmlFor="ord-eta">
-            Expected arrival <span className="req">*</span>
+            Expected arrival
           </label>
-          <input id="ord-eta" name="expected_arrival" type="date" className="inp" required />
+          <input id="ord-eta" name="expected_arrival" type="date" className="inp" />
         </div>
         <div>
           <label className="lbl" htmlFor="ord-ref">

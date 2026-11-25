@@ -108,7 +108,7 @@ export default async function ApprovalsPage({ searchParams }: PageProps<"/approv
         subtitle={
           tp
             ? "Team Principal Approval comes first. Nothing reaches Supervisor Approval until you've approved it."
-            : "Supervisor Approval is the second approval. After that, you place the order on the team card."
+            : "Look at what's waiting for your approval, then place the order for anything you've approved."
         }
       />
 

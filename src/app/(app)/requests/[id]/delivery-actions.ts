@@ -23,10 +23,11 @@ export async function markOrdered(_prev: FormState, formData: FormData): Promise
   if (rateError) return { error: rateError };
   const { error } = await supabase.rpc("mark_ordered", {
     p_request_id: id,
-    p_expected_arrival: field(formData, "expected_arrival"),
+    // Optional: blank means no expected date yet.
+    p_expected_arrival: field(formData, "expected_arrival") || (null as unknown as string),
     p_order_reference: field(formData, "order_reference"),
   });
-  if (error) return { error: error.message.includes("date") ? "Add the expected arrival date." : error.message };
+  if (error) return { error: error.message };
   await notifyOrdered(id);
   return done(id, "Marked ordered. The requester has been emailed.");
 }
